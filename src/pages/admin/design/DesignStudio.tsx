@@ -15,6 +15,7 @@ import { saveDesign, type AdminError } from '../../../utils/adminApi'
 import { Landing } from '../../Landing'
 import admin from '../Admin.module.css'
 import { BrandPanel } from './BrandPanel'
+import { ComputerPanel } from './ComputerPanel'
 import { PreviewFrame } from './PreviewFrame'
 import styles from './Studio.module.css'
 import { TextPanel } from './TextPanel'
@@ -27,7 +28,10 @@ type Screen = keyof typeof SCREENS
 /** The width of the rim in `Studio.module.css`, with a little air. */
 const RIM_PX = 8
 
-type Section = 'Brand' | 'Text'
+type Section = 'Brand' | 'Text' | 'Computer'
+
+/** The screen a section's settings show on, if only on one. */
+const SCREEN_OF: Partial<Record<Section, Screen>> = { Text: 'phone', Computer: 'computer' }
 
 /** Which section edits each part of the preview. The part's name is its field's. */
 const PARTS: Record<string, Section> = {
@@ -42,6 +46,11 @@ const PARTS: Record<string, Section> = {
   gestures: 'Text',
   contact: 'Text',
   badge: 'Text',
+  computerHeading: 'Computer',
+  computerText: 'Computer',
+  visit: 'Computer',
+  qr: 'Computer',
+  link: 'Computer',
 }
 
 const icon = (path: ReactNode) => (
@@ -52,7 +61,7 @@ const icon = (path: ReactNode) => (
 const SECTIONS = [
   { name: 'Brand', ready: true, icon: icon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5h.01M8 12h.01M16 12h.01" /></>) },
   { name: 'Text', ready: true, icon: icon(<path d="M5 6h14M5 11h14M5 16h9" />) },
-  { name: 'Computer', ready: false, icon: icon(<><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></>) },
+  { name: 'Computer', ready: true, icon: icon(<><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></>) },
   { name: 'AR', ready: false, icon: icon(<><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" /><path d="M4 8l8 4.5L20 8M12 12.5v8" /></>) },
 ]
 
@@ -145,6 +154,10 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
     setMessage(null)
   }
 
+  const open = (name: Section) => {
+    setSection(name)
+    setScreen((current) => SCREEN_OF[name] ?? current)
+  }
   const pick = (part: string) => {
     setPicked({ part })
     if (PARTS[part]) setSection(PARTS[part])
@@ -236,7 +249,7 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
               type="button"
               aria-current={name === section}
               disabled={!ready}
-              onClick={() => setSection(name as Section)}
+              onClick={() => open(name as Section)}
             >
               {drawing}
               <span>{name}</span>
@@ -281,7 +294,7 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
 
         <aside ref={panel} className={styles.panel}>
           <h2>{section}</h2>
-          {section === 'Brand' ? (
+          {section === 'Brand' && (
             <BrandPanel
               design={design}
               usualName={client.name}
@@ -290,8 +303,12 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
               onChange={change}
               onPicture={changePicture}
             />
-          ) : (
+          )}
+          {section === 'Text' && (
             <TextPanel design={design} name={experience.title} onChange={change} />
+          )}
+          {section === 'Computer' && (
+            <ComputerPanel design={design} hasLogo={!!pictures.logo} onChange={change} />
           )}
         </aside>
       </div>

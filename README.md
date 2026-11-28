@@ -131,10 +131,19 @@ changes for visitors until **Save**.
 | Gestures   | Show or hide the three pictures, and change their captions              |
 | Contact    | Reword or hide the card, or make it reach the client instead of us      |
 | Badge      | Show or hide "Powered by SDE View"                                      |
+| Computer   | Its heading and instruction; reword or hide **Visit website**           |
+| QR code    | Black, the brand colour or another; optionally the logo in the middle   |
+| Link       | Show or hide the address under the code                                 |
 
-The welcome message, buttons and gestures are on the phone pages; the computer screen's
-contact button follows the contact card. Extra buttons take a phone number, an email
-address or an `https` address, and nothing else can be linked to.
+The welcome message, buttons and gestures are on the phone pages. The computer screen has
+its own words, and its contact button follows the contact card. Extra buttons take a phone
+number, an email address or an `https` address, and nothing else can be linked to.
+
+The panel's QR code and its PNG and SVG downloads look like the one on the computer screen
+once the design is saved. A pale colour is darkened until it stands out from white, and a
+code with a logo carries more error correction, so it has finer squares. Scan a changed
+code with a phone before printing it. A printed code keeps working if the design changes
+later, because only its look changes.
 
 The browser tab takes the name and logo. The design is stored in the database
 (`clients.design` and `client_images`, added by
@@ -142,8 +151,8 @@ The browser tab takes the name and logo. The design is stored in the database
 look. Only these settings can be stored: no markup, styles or scripts. Pictures are
 redrawn in the browser before upload and checked by their contents on the server, and
 anyone who knows a client's link can fetch them and read the design, including any
-numbers and addresses in it. The AR view, its badge, the paused page and the computer
-screen's other wording cannot be changed yet.
+numbers and addresses in it. The AR view, its badge, the paused page and the iPhone
+message cannot be changed yet.
 
 ### Admin login
 

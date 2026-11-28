@@ -240,7 +240,8 @@ export function TextPanel({ design, name, onChange }: TextPanelProps) {
         <small>The badge in the AR view stays for now.</small>
       </fieldset>
       <p className={styles.note}>
-        These are for the phone pages. On computers, only the contact button follows them.
+        These are for the phone pages. The computer screen has its own settings; only its contact
+        button follows these.
       </p>
     </>
   )

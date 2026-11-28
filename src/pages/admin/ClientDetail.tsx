@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { qrLook } from '../../components/pageLook'
 import { QrCode } from '../../components/QrCode'
 import type { Client } from '../../shared/admin'
+import { clientImagePath } from '../../shared/design'
 import { updateClient, type AdminError } from '../../utils/adminApi'
 import { downloadQrPng, downloadQrSvg } from '../../utils/downloadQr'
 import { experiencePath } from '../../utils/routes'
@@ -34,7 +36,18 @@ export function ClientDetail({ client, onChanged, onEdit, onDesign, onError }: C
   const { test, run } = useSiteTest()
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [downloadFailed, setDownloadFailed] = useState(false)
   const paused = client.status === 'paused'
+  // The code as the client's pages show it.
+  const version = client.images.logo
+  const look = qrLook(
+    client.design,
+    version ? clientImagePath(client.code, 'logo', version) : undefined,
+  )
+  const download = (make: typeof downloadQrPng) => {
+    setDownloadFailed(false)
+    make(link, file, look).catch(() => setDownloadFailed(true))
+  }
 
   const copy = () => {
     navigator.clipboard.writeText(link).then(
@@ -63,15 +76,20 @@ export function ClientDetail({ client, onChanged, onEdit, onDesign, onError }: C
       </div>
 
       <div className={styles.qr}>
-        <QrCode text={link} className={styles.code} />
+        <QrCode text={link} className={styles.code} look={look} />
         <div className={styles.downloads}>
-          <button type="button" onClick={() => downloadQrPng(link, file)}>
+          <button type="button" onClick={() => download(downloadQrPng)}>
             PNG
           </button>
-          <button type="button" onClick={() => downloadQrSvg(link, file)}>
+          <button type="button" onClick={() => download(downloadQrSvg)}>
             SVG
           </button>
         </div>
+        {downloadFailed && (
+          <p className={`${styles.result} ${styles.bad}`} role="alert">
+            The code could not be made. Try again.
+          </p>
+        )}
       </div>
 
       <div className={styles.link}>

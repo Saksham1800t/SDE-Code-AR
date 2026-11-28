@@ -1,7 +1,9 @@
 // Checks clients' designs: which settings are kept, the colour sums, saving them with
 // pictures on the real tables in SQLite, and what visitors are given.
 import { readFileSync, readdirSync } from 'node:fs'
-import { runnerImport } from 'vite'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer, runnerImport } from 'vite'
 
 // Node's built-in SQLite is still marked experimental, and says so.
 process.emitWarning = () => {}
@@ -15,6 +17,8 @@ const { clientExperience } = await load('/src/config/experiences.ts')
 const { contrast, textOn, readableOn } = await load('/src/utils/colour.ts')
 const { readLink, linkHref } = await load('/src/shared/links.ts')
 const { pageContact, opensBeside } = await load('/src/components/pageWords.ts')
+const { qrLook } = await load('/src/components/pageLook.ts')
+const { qrDrawing, qrSvgFile } = await load('/src/utils/qrPath.ts')
 
 let passed = 0
 let failed = 0
@@ -123,6 +127,89 @@ check('contact: reworded', pageContact({ title: 'Acme', design: { contactText: '
 check('contact: hidden', pageContact({ title: 'Acme', design: { hideContact: true } }) === null)
 check('contact: ours where there is no client', pageContact().href === usual.href)
 check('only web pages open beside', same(opensBeside('tel:112'), {}) && opensBeside('https://a.example').rel === 'noopener noreferrer')
+
+// ── The computer screen and its code ───────────────────────────────────────
+const screen = {
+  computerHeading: 'Scan to step inside',
+  computerText: 'Use your phone camera.',
+  hideVisit: true,
+  visitText: 'See the shop',
+  qrColour: 'brand',
+  qrLogo: true,
+  hideLink: true,
+}
+check('keeps the computer screen’s settings', same(readDesign(screen), screen), JSON.stringify(readDesign(screen)))
+check('a code colour of its own', readDesign({ qrColour: '#14763F' }).qrColour === '#14763f' && checkDesign({ qrColour: '#14763F' }).design?.qrColour === '#14763f')
+for (const [name, design, about] of [
+  ['an unknown code colour', { qrColour: 'red' }, 'qrColour'],
+  ['a code colour carrying code', { qrColour: '#123456"/><script>' }, 'qrColour'],
+  ['a long heading', { computerHeading: 'x'.repeat(61) }, 'computerHeading'],
+  ['a long instruction', { computerText: 'x'.repeat(161) }, 'computerText'],
+  ['long words for the website button', { visitText: 'x'.repeat(25) }, 'visitText'],
+]) {
+  const result = checkDesign(design)
+  check(`will not save ${name}`, result.problem?.includes(about) && same(readDesign(design), {}), JSON.stringify(result))
+}
+
+const LOGO = '/api/e/acme/logo?v=1'
+check('the usual code is black, with no picture', same(qrLook({}, LOGO), {}))
+check('the usual code is black for those with no design', qrDrawing('https://a.example', qrLook(undefined, undefined)).ink === '#000000')
+check('the brand colour, said or usual', qrLook({ qrColour: 'brand', accent: '#14763f' }).colour === '#14763f' && qrLook({ qrColour: 'brand' }).colour === '#6d1fc4')
+check('a logo only when asked for, and there', !qrLook({}, LOGO).logo && !qrLook({ qrLogo: true }).logo && qrLook({ qrLogo: true }, LOGO).logo === LOGO)
+check('a strong colour is kept', qrDrawing('x', { colour: '#14763f' }).ink === '#14763f')
+for (const colour of ['#ffd166', '#ffffff', '#9fd8ff', '#808080']) {
+  const { ink } = qrDrawing('x', { colour })
+  check(`${colour} is darkened for the code`, contrast(ink, '#ffffff') >= 4.5, ink)
+}
+/** The modules a drawing paints, as "x,y". */
+const painted = ({ path }) => new Set([...path.matchAll(/M(d+) (d+)/g)].map(([, x, y]) => `${x},${y}`))
+let wrong = []
+// Every length a client's address can have.
+for (let length = 2; length <= 40; length += 1) {
+  const link = `https://ar.sdeview.workers.dev/e/${'a'.repeat(length)}`
+  const drawing = qrDrawing(link, { logo: LOGO })
+  const { size, logo } = drawing
+  const from = logo.at - 1
+  const to = logo.at + logo.side + 1
+  const modules = size - 4 * 2
+  const inside = [...painted(drawing)].some((at) => at.split(',').every((n) => n >= from && n < to))
+  if (
+    !Number.isInteger(logo.at) ||
+    logo.at + logo.side / 2 !== size / 2 ||
+    inside ||
+    (to - from) / modules > 0.25 ||
+    ((to - from) / modules) ** 2 > 0.07 ||
+    size < qrDrawing(link).size
+  ) wrong.push(length)
+}
+check('a logo sits in the middle, small, on clear white', wrong.length === 0, wrong.join())
+const plain = qrSvgFile('https://a.example/e/x', 1024)
+check('a plain file has no picture', !plain.includes('<image') && plain.includes('fill="#000000"'))
+const styled = qrSvgFile('https://a.example/e/x', 1024, { colour: '#14763f', logo: 'data:image/png;base64,AAAA' })
+check('a styled file holds its colour and logo', styled.includes('fill="#14763f"') && styled.includes('xlink:href="data:image/png;base64,AAAA"') && styled.includes('xmlns:xlink='))
+
+// The screen itself, rendered without a browser.
+const server = await createServer({ logLevel: 'error', server: { middlewareMode: true, ws: false, watch: null } })
+const { ComputerScreen } = await server.ssrLoadModule('/src/components/UnsupportedBrowser.tsx')
+globalThis.window = { location: { origin: 'https://ar.example', search: '' } }
+const shownAs = (design, images = {}) =>
+  renderToStaticMarkup(
+    createElement(ComputerScreen, {
+      experience: clientExperience('acme', readClientReply({ status: 'active', name: 'Acme', siteUrl: 'https://acme.example/', view: 'desktop', design, images })),
+      websiteUrl: 'https://acme.example/',
+    }),
+  )
+let html = shownAs({})
+check('usual screen: its words, button and link', html.includes('Open it on your <em>Android phone</em>') && html.includes('Scan the code with your camera') && html.includes('>Visit website</a>') && html.includes('>https://ar.example/e/acme</figcaption>'))
+check('usual screen: a black code, no picture', html.includes('fill="#000000"') && !html.includes('<image'))
+html = shownAs({ ...screen, hideVisit: false, hideLink: false }, { logo: 'ab12' })
+check('changed screen: its words and button', html.includes('>Scan to step inside</h1>') && html.includes('>Use your phone camera.</p>') && html.includes('>See the shop</a>') && !html.includes('Android phone</em>'))
+check('changed screen: the brand colour and logo in the code', html.includes('fill="#6d1fc4"') && html.includes('<image href="/api/e/acme/logo?v=ab12"'))
+html = shownAs(screen)
+check('button and link can be hidden', !html.includes('See the shop') && !html.includes('<figcaption') && html.includes('QR code for https://ar.example/e/acme'))
+check('no logo to put in: a plain middle', !html.includes('<image'))
+delete globalThis.window
+await server.close()
 
 // ── Colours ────────────────────────────────────────────────────────────────
 check('black on white stands out most', Math.round(contrast('#000000', '#ffffff')) === 21 && contrast('#777777', '#777777') === 1)

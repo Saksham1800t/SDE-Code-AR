@@ -17,6 +17,10 @@ export const EXAMPLE_CODE = 'sde-code'
 // ── Clients' pages ─────────────────────────────────────────────────────────
 /** The usual button and highlight colour, as in `index.css`. */
 export const DEFAULT_ACCENT = '#6d1fc4'
+/** How dark a QR code is kept against its white ground, so that cameras can read it. */
+export const QR_LEAST_CONTRAST = 4.5
+/** How much of a QR code's width a logo in its middle takes, with its white edge. */
+export const QR_LOGO_SHARE = 0.22
 /** The page behind everything, for each theme. */
 export const PAGE_COLOURS = { dark: '#08090c', light: '#f7f6f2' }
 

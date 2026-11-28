@@ -4,6 +4,7 @@ import { DEFAULT_ACCENT, PAGE_COLOURS } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
 import type { Design, Font } from '../shared/design'
 import { readableOn, textOn } from '../utils/colour'
+import type { QrLook } from '../utils/qrPath'
 
 const FONT_STACKS: Record<Font, string> = {
   modern: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -22,6 +23,12 @@ const LIGHT = {
 }
 
 export const pageColour = (design: Design) => PAGE_COLOURS[design.theme ?? 'dark']
+
+/** How a client's QR code is drawn, given where its logo is. */
+export const qrLook = (design: Design | undefined, logo: string | undefined): QrLook => ({
+  colour: design?.qrColour === 'brand' ? (design.accent ?? DEFAULT_ACCENT) : design?.qrColour,
+  logo: design?.qrLogo ? logo : undefined,
+})
 
 /**
  * Attributes for a page's outermost element. Only what the client changed is set, so a

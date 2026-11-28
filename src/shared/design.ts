@@ -35,6 +35,9 @@ export const MAX_BUTTON_LENGTH = 30
 export const MAX_CAPTION_LENGTH = 24
 export const MAX_CONTACT_TEXT_LENGTH = 80
 export const MAX_CONTACT_BUTTON_LENGTH = 24
+export const MAX_HEADING_LENGTH = 60
+export const MAX_INSTRUCTION_LENGTH = 160
+export const MAX_VISIT_LENGTH = 24
 
 /** Anything not given keeps the usual look. */
 export interface Design {
@@ -64,6 +67,18 @@ export interface Design {
   contactTo?: PageLink
   /** Hides "Powered by SDE View" on the client's pages. */
   hideBadge?: boolean
+  /** The computer screen's heading and instruction. */
+  computerHeading?: string
+  computerText?: string
+  /** The computer screen's button to the website. */
+  hideVisit?: boolean
+  visitText?: string
+  /** The QR code's colour, black if not said: the accent colour, or one of its own. */
+  qrColour?: string
+  /** Puts the logo in the middle of the QR code. */
+  qrLogo?: boolean
+  /** Hides the address written under the QR code. */
+  hideLink?: boolean
 }
 
 export const IMAGE_KINDS = ['logo', 'picture'] as const
@@ -83,6 +98,9 @@ export type ImageVersions = Partial<Record<ImageKind, string>>
 const COLOUR = /^#[0-9a-f]{6}$/
 
 const shown = (value: unknown) => (value === true ? true : undefined)
+
+const readColour = (value: unknown): string | undefined =>
+  typeof value === 'string' && COLOUR.test(value.toLowerCase()) ? value.toLowerCase() : undefined
 
 function readLinks(value: unknown): PageLink[] | undefined {
   if (!Array.isArray(value)) return undefined
@@ -108,10 +126,7 @@ export function readDesign(value: unknown): Design {
     displayName: line(given.displayName, MAX_DISPLAY_NAME_LENGTH),
     tagline: line(given.tagline, MAX_TAGLINE_LENGTH),
     hideTagline: shown(given.hideTagline),
-    accent:
-      typeof given.accent === 'string' && COLOUR.test(given.accent.toLowerCase())
-        ? given.accent.toLowerCase()
-        : undefined,
+    accent: readColour(given.accent),
     theme: oneOf(THEMES, given.theme),
     background: oneOf(BACKGROUNDS, given.background),
     font: oneOf(FONTS, given.font),
@@ -126,6 +141,13 @@ export function readDesign(value: unknown): Design {
     contactButton: line(given.contactButton, MAX_CONTACT_BUTTON_LENGTH),
     contactTo: readLink(given.contactTo, CONTACT_KINDS),
     hideBadge: shown(given.hideBadge),
+    computerHeading: line(given.computerHeading, MAX_HEADING_LENGTH),
+    computerText: line(given.computerText, MAX_INSTRUCTION_LENGTH),
+    hideVisit: shown(given.hideVisit),
+    visitText: line(given.visitText, MAX_VISIT_LENGTH),
+    qrColour: given.qrColour === 'brand' ? 'brand' : readColour(given.qrColour),
+    qrLogo: shown(given.qrLogo),
+    hideLink: shown(given.hideLink),
   }
   return Object.fromEntries(Object.entries(design).filter(([, part]) => part !== undefined))
 }
