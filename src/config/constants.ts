@@ -11,8 +11,8 @@ export const HOME_EXPERIENCE_ID = 'sde'
 export const BRAND_LOGO_URL = '/sde-mark.png'
 /** The badge shown in a corner of the AR and camera views. */
 export const WATERMARK_TEXT = 'SDE Code AR'
-/** Shown to every visitor. Replace this placeholder before sharing the app. */
-export const CONTACT_EMAIL: string = 'contact@example.com'
+/** Where the “Contact us” buttons send their message. Every visitor can read it. */
+export const CONTACT_EMAIL: string = 'sakshamagarwal0507@gmail.com'
 export const CONTACT_SUBJECT = 'AR experience for my website'
 
 // ── URL query flags (enabled with `?name=1`) ───────────────────────────────

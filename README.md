@@ -70,11 +70,10 @@ another unsupported browser gets a button to visit the website.
 
 ## Contact and brand
 
-Set `CONTACT_EMAIL` in [`src/config/constants.ts`](src/config/constants.ts): the
-**Contact us** buttons open an email to it, and every visitor can read it. The value
-`contact@example.com` is a placeholder. `WATERMARK_TEXT` and `BRAND_LOGO_URL` set the
-badge in the corner of the camera view; the colours are at the top of
-[`src/index.css`](src/index.css).
+The **Contact us** buttons open an email to `CONTACT_EMAIL` in
+[`src/config/constants.ts`](src/config/constants.ts), which every visitor can read.
+`WATERMARK_TEXT` and `BRAND_LOGO_URL` set the badge in the corner of the camera view;
+the colours are at the top of [`src/index.css`](src/index.css).
 
 ## Websites in a frame
 
