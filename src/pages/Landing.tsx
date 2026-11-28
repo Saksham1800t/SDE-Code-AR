@@ -5,10 +5,11 @@ import styles from '../components/Screen.module.css'
 import type { ExperienceDefinition } from '../config/experiences'
 import { HandTracker } from '../hand/HandTracker'
 
+// The front page's pictures of the app's own 3D hand.
 const GESTURES = [
-  ['☝️', 'Point', 'to highlight'],
-  ['🤏', 'Pinch', 'to click'],
-  ['✌️', 'Two fingers', 'to scroll'],
+  ['/home/hand-point.webp', 'Point', 'to highlight'],
+  ['/home/hand-pinch.webp', 'Pinch', 'to click'],
+  ['/home/hand-scroll.webp', 'Two fingers', 'to scroll'],
 ]
 
 interface LandingProps {
@@ -33,9 +34,10 @@ export function Landing({ experience, onStart }: LandingProps) {
         Open in AR
       </button>
       <ul className={styles.gestures}>
-        {GESTURES.map(([icon, gesture, result]) => (
+        {GESTURES.map(([picture, gesture, result]) => (
           <li key={gesture}>
-            <span aria-hidden="true">{icon}</span>
+            {/* The words below say what the picture shows. */}
+            <img src={picture} alt="" width="660" height="540" />
             <p>
               <strong>{gesture}</strong> {result}
             </p>

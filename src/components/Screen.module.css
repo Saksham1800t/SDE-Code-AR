@@ -154,28 +154,36 @@
 }
 
 .gestures {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   flex-shrink: 0;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  width: min(100%, 340px);
   margin: 0;
   padding: 0;
   color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.35;
   list-style: none;
-  text-align: left;
 }
 
-.gestures li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* The glass hand shows best on black. */
+.gestures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 360;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  background: radial-gradient(120% 100% at 50% 0, #2b3042, #101116);
 }
 
 .gestures p {
-  margin: 0;
+  margin: 6px 0 0;
 }
 
 .gestures strong {
+  display: block;
   color: var(--color-text);
 }
 
