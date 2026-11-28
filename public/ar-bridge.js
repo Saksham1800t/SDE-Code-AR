@@ -3,15 +3,18 @@
  *
  * Add this to a website so that visitors can point at it, click it and scroll it by
  * hand while it is shown inside the SDE Code AR app. It does nothing anywhere else.
+ * Load it from the app's own address:
  *
- *   <script src="/ar-bridge.js" data-app-origin="https://your-ar-app.example"></script>
+ *   <script src="https://your-ar-app.example/ar-bridge.js"></script>
  *
- * data-app-origin is required. It lists the only app addresses allowed to control the
- * page (several can be separated by commas).
+ * It then obeys only that app. A copy served from your own website instead must name
+ * the app: data-app-origin="https://your-ar-app.example" (several addresses can be
+ * separated by commas). The same attribute overrides the app's address.
  */
 ;(() => {
   const script = document.currentScript
-  const allowed = (script?.getAttribute('data-app-origin') ?? '')
+  const named = script?.getAttribute('data-app-origin')
+  const allowed = (named ?? (script?.src ? new URL(script.src).origin : ''))
     .split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean)

@@ -102,18 +102,20 @@ Sites that pick their layout by device rather than width may still show the mobi
 
 A website you control can be pointed at, clicked and scrolled by hand, in AR too.
 
-1. Copy [`public/ar-bridge.js`](public/ar-bridge.js) into the website, so that it is
-   served as `/ar-bridge.js`.
-2. Add it to every page, naming the address the app runs at:
+1. Add this to every page, with the address the app runs at:
 
    ```html
-   <script src="/ar-bridge.js" data-app-origin="https://your-ar-app.example"></script>
+   <script src="https://your-ar-app.example/ar-bridge.js"></script>
    ```
 
-   In Astro, add `is:inline` to the tag. For testing over USB the address is
-   `http://localhost:8080`; **replace it** afterwards, because any page served at that
-   address on a visitor's device could control the website.
-3. Publish the website and open it in the app. "Hand controls on" appears under it.
+   In Astro, add `is:inline` to the tag. Loaded this way, the script obeys only that
+   app, and improvements reach the website without further changes.
+2. Publish the website and open it in the app. "Hand controls on" appears under it.
+
+A website can serve its own copy of [`public/ar-bridge.js`](public/ar-bridge.js)
+instead, naming the app: `data-app-origin="https://your-ar-app.example"`. For testing
+over USB that address is `http://localhost:8080`; **replace it** afterwards, because
+any page served at that address on a visitor's device could control the website.
 
 The script only obeys the page that is showing it, and only from a listed address. It
 cannot type or open the keyboard, open other websites in new tabs, start downloads, or
@@ -162,8 +164,22 @@ through Windows Firewall if the page does not load.
 
 ### Hosting it
 
-`npm run build` produces static files. Serve `dist/` over HTTPS and send every unknown
-path to `index.html`, so that paths such as `yourdomain.com/e/demo` work.
+The app is set up for **Cloudflare Workers** static assets. In the Cloudflare
+dashboard, create a Worker from the GitHub repository with:
+
+| Setting           | Value                            |
+| ----------------- | -------------------------------- |
+| Project name      | `sde-code-ar` (as in `wrangler.jsonc`) |
+| Production branch | `saksham`                        |
+| Build command     | `npm run build`                  |
+| Deploy command    | `npx wrangler deploy`            |
+
+Every push to that branch then builds and publishes the app.
+[`wrangler.jsonc`](wrangler.jsonc) sends unknown paths to the app, and
+[`public/_headers`](public/_headers) sets the response headers.
+
+Elsewhere, serve `dist/` (from `npm run build`) over HTTPS and send every unknown path
+to `index.html`.
 
 ## Using it
 

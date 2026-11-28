@@ -1,0 +1,11 @@
+// Hosting on Cloudflare: the built app, served as static files.
+{
+  // Must be the same as the project's name in the Cloudflare dashboard.
+  "name": "sde-code-ar",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Paths such as /e/demo load the app, which then shows the right page.
+    "not_found_handling": "single-page-application"
+  }
+}

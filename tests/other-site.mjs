@@ -49,6 +49,8 @@ createServer((request, response) => {
     '/second': '<h2>Page two</h2>',
     '/bridge': bridged('http://localhost:5173'),
     '/bridge-other-app': bridged('https://not-this-app.example'),
+    // The script loaded from the app without naming it: it obeys where it came from.
+    '/bridge-hosted': bridged('').replace(' data-app-origin=""', ''),
     '/bridge2': `<h2>Page two</h2><script>parent.postMessage({ test: 'on page two' }, '*')</script>${script('http://localhost:5173')}`,
   }
   response.end(routes[request.url.split('?')[0]] ?? page)
