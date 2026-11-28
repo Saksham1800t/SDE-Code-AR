@@ -2,7 +2,7 @@
  * The app's server on Cloudflare. It answers `/api/e/<code>` with one client's link
  * and `/admin/api/…` for managing clients, and puts a client's name and picture into
  * the page at `/e/<code>`, for links shared in chats; everything else is the built app,
- * served as static files.
+ * served as static files. A built file that is not there is answered "not found".
  */
 import { ADMIN_API } from '../src/shared/admin'
 import { isClientCode } from '../src/shared/clients'
@@ -69,10 +69,23 @@ async function answer(request: Request, env: Env, url: URL): Promise<Response> {
   return found ?? notFound()
 }
 
+/**
+ * A file the app is built from, which was not found among the static files: this can
+ * happen while a new version is being published. Elsewhere the app's page stands in for
+ * a missing path, but here a browser would keep that page as the file for a year (see
+ * `public/_headers`).
+ */
+async function builtFile(request: Request, env: Env): Promise<Response> {
+  // Asked for afresh: "unchanged" would leave a browser with what it already holds.
+  const found = await env.ASSETS.fetch(new Request(request.url, { method: request.method }))
+  return found.headers.get('Content-Type')?.startsWith('text/html') ? notFound() : found
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (PAGE_PATH.test(url.pathname)) return clientPage(request, env, url)
+    if (url.pathname.startsWith('/assets/')) return builtFile(request, env)
     const forServer =
       url.pathname.startsWith('/api/') || url.pathname.startsWith(`${ADMIN_API}/`)
     if (!forServer) return env.ASSETS.fetch(request)
