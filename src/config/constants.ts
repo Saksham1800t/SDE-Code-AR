@@ -14,6 +14,12 @@ export const CLIENT_WATERMARK_TEXT = `Powered by ${BRAND_NAME}`
 /** The client whose link the front page's “Try it” opens. Add it in the admin panel. */
 export const EXAMPLE_CODE = 'sde-code'
 
+// ── Clients' pages ─────────────────────────────────────────────────────────
+/** The usual button and highlight colour, as in `index.css`. */
+export const DEFAULT_ACCENT = '#6d1fc4'
+/** The page behind everything, for each theme. */
+export const PAGE_COLOURS = { dark: '#08090c', light: '#f7f6f2' }
+
 // ── Front page and search engines ──────────────────────────────────────────
 /** The app's public address. `index.html`, `robots.txt` and the sitemap repeat it. */
 export const SITE_ORIGIN = 'https://ar.sdeview.workers.dev'

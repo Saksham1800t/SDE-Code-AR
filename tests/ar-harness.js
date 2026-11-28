@@ -6,13 +6,16 @@
 //   api=active|paused|missing|failed   what the server says about a client link;
 //               open one with path=/e/acme
 //   admin=ok|empty|signed-out|not-set-up   a stand-in admin server, with path=/admin
+//   design=<JSON>   the design of the client link given by api=active
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { checkDetails, codeProblem } from '../src/shared/admin.ts'
+import { checkDesign } from '../src/shared/design.ts'
 
 const options = new URLSearchParams(location.search)
 if (options.has('admin')) {
   const mode = options.get('admin')
-  const client = (code, name, siteUrl, status = 'active') => ({ code, name, siteUrl, view: 'desktop', status })
+  const client = (code, name, siteUrl, status = 'active') =>
+    ({ code, name, siteUrl, view: 'desktop', status, design: {}, images: {} })
   const clients =
     mode === 'empty'
       ? []
@@ -55,6 +58,18 @@ if (options.has('admin')) {
     }
     const code = path.split('/')[4]
     if (method === 'GET') return Response.json({ clients })
+    if (method === 'PUT') {
+      const found = clients.find((c) => c.code === code)
+      const checked = checkDesign(body.design)
+      if (checked.problem) return Response.json({ problems: { design: checked.problem } }, { status: 400 })
+      const images = { ...found.images }
+      for (const [kind, picture] of Object.entries(body.images ?? {})) {
+        if (picture === null) delete images[kind]
+        else images[kind] = Date.now().toString(16)
+      }
+      Object.assign(found, { design: checked.design, images })
+      return Response.json({ client: found })
+    }
     if (method === 'POST') {
       if (clients.some((c) => c.code === body.code)) {
         return Response.json({ problems: { code: 'This link is already used' } }, { status: 409 })
@@ -66,7 +81,7 @@ if (options.has('admin')) {
         const problems = { ...checked.problems, ...(wrong && { code: wrong }) }
         return Response.json({ problems }, { status: 400 })
       }
-      const added = { ...checked.details, code: body.code, status: 'active' }
+      const added = { ...checked.details, code: body.code, status: 'active', design: {}, images: {} }
       clients.push(added)
       return Response.json({ client: added }, { status: 201 })
     }
@@ -79,7 +94,7 @@ if (options.has('admin')) {
 }
 if (options.has('api')) {
   const answers = {
-    active: [200, { status: 'active', name: 'Acme Studio', siteUrl: 'https://sde-code-web.vercel.app/', view: 'desktop' }],
+    active: [200, { status: 'active', name: 'Acme Studio', siteUrl: 'https://sde-code-web.vercel.app/', view: 'desktop', design: JSON.parse(options.get('design') ?? '{}') }],
     paused: [200, { status: 'paused', name: 'Acme Studio' }],
     missing: [404, { error: 'not-found' }],
     failed: [500, { error: 'unavailable' }],

@@ -1,0 +1,342 @@
+/*
+ * The page editor, on top of the admin panel's own look (`Admin.module.css`). Rules for
+ * buttons and fields start from `.studio`, so that they win over the panel's.
+ */
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.studio .back {
+  padding: 0 6px;
+  border: 0;
+  color: var(--color-muted);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
+.title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.alert {
+  margin: 0;
+  padding: 10px 14px;
+  background: #fdeaea;
+  color: #a8231a;
+  font-weight: 600;
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 92px minmax(0, 1fr) 340px;
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.studio .rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--color-muted);
+  font-size: 11.5px;
+}
+
+.studio .rail button[aria-current='true'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.rail small {
+  font-size: 10px;
+  font-weight: 400;
+}
+
+/* Dotted, so that the screen being edited stands out. */
+.canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  background-image: radial-gradient(#d3d0c4 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.screens {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-chosen);
+}
+
+.studio .screens button,
+.studio .segment button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.studio .screens button[aria-pressed='true'],
+.studio .segment button[aria-pressed='true'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.room {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fit {
+  position: relative;
+  flex-shrink: 0;
+  /* The dark rim of a screen, drawn outside it so that the size inside stays true. */
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 6px var(--color-action),
+    0 12px 30px rgb(0 0 0 / 22%);
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: #000;
+  transform-origin: top left;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.panel > * {
+  flex-shrink: 0;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #3a3c43;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.field input {
+  font-weight: 400;
+}
+
+.field small,
+.note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.studio .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.studio .check input {
+  width: 18px;
+  min-height: 18px;
+  accent-color: var(--color-action);
+}
+
+.segment {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-chosen);
+}
+
+.studio .segment button {
+  flex: 1;
+  padding: 0 4px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studio .swatch {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.studio .swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--color-action);
+}
+
+.studio .own {
+  width: 38px;
+  min-height: 30px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+}
+
+.upload img,
+.none {
+  width: 44px;
+  height: 44px;
+  margin-right: auto;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* On a see-through logo, show both its light and its dark parts. */
+.upload img {
+  background: #8d8f96;
+}
+
+.none {
+  background: var(--color-chosen);
+}
+
+.studio .upload button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.problem {
+  margin: 0;
+  color: #a8231a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* On a narrow screen: the preview above, the settings below, the sections at the foot. */
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 55% minmax(0, 1fr) auto;
+  }
+
+  .canvas {
+    order: 1;
+  }
+
+  .panel {
+    order: 2;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .rail {
+    flex-direction: row;
+    order: 3;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    border-right: 0;
+  }
+
+  .studio .rail button {
+    flex: 1;
+    min-height: 48px;
+  }
+
+  .rail small,
+  .hint,
+  .long {
+    display: none;
+  }
+
+  .studio .reset {
+    padding: 0 10px;
+  }
+}

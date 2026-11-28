@@ -1,4 +1,5 @@
 import type { ClientReply } from '../shared/clients'
+import { clientImagePath, type Design, type ImageKind } from '../shared/design'
 import type { ViewMode } from '../website/viewMode'
 import { BRAND_LOGO_URL, CLIENT_WATERMARK_TEXT, WATERMARK_TEXT } from './constants'
 
@@ -9,9 +10,16 @@ import { BRAND_LOGO_URL, CLIENT_WATERMARK_TEXT, WATERMARK_TEXT } from './constan
 export type ExperienceDefinition = {
   id: string
   title: string
+  /** The line under the title; empty for none. */
   tagline: string
-  /** Shown above the title. A client's has none: their initial stands in. */
+  /** Shown above the title. Without one, the title's initial stands in. */
   logo?: string
+  /** One of ours. A client's page also says whose service it is. */
+  ours?: boolean
+  /** How a client has changed the look of its pages. */
+  design?: Design
+  /** The client's background or banner picture. */
+  picture?: string
   /** The badge in a corner of the camera view. */
   watermark: string
   /** How a framed website is first laid out; desktop if not said. */
@@ -32,6 +40,7 @@ export type ExperienceDefinition = {
 const DEFINITIONS: ExperienceDefinition[] = [
   // Not linked from anywhere: a website of our own, for trying the gestures.
   {
+    ours: true,
     logo: BRAND_LOGO_URL,
     watermark: WATERMARK_TEXT,
     id: 'demo',
@@ -45,17 +54,32 @@ export const EXPERIENCES: ReadonlyMap<string, ExperienceDefinition> = new Map(
   DEFINITIONS.map((definition) => [definition.id, definition]),
 )
 
-/** The experience of a client whose link is active. */
-export function clientExperience(
+type ActiveClient = Extract<ClientReply, { status: 'active' }>
+
+/** A client's experience, with its pictures at the given addresses. */
+export function presentClient(
   code: string,
-  { name, siteUrl, view }: Extract<ClientReply, { status: 'active' }>,
+  { name, siteUrl, view, design }: Omit<ActiveClient, 'status' | 'images'>,
+  pictures: Partial<Record<ImageKind, string>>,
 ): ExperienceDefinition {
   return {
     id: code,
-    title: name,
-    tagline: new URL(siteUrl).host,
+    title: design.displayName ?? name,
+    tagline: design.hideTagline ? '' : (design.tagline ?? new URL(siteUrl).host),
+    logo: pictures.logo,
+    picture: pictures.picture,
+    design,
     watermark: CLIENT_WATERMARK_TEXT,
     siteUrl,
     view,
   }
+}
+
+/** The experience of a client whose link is active. */
+export function clientExperience(code: string, reply: ActiveClient): ExperienceDefinition {
+  const address = (kind: ImageKind) => {
+    const version = reply.images[kind]
+    return version ? clientImagePath(code, kind, version) : undefined
+  }
+  return presentClient(code, reply, { logo: address('logo'), picture: address('picture') })
 }

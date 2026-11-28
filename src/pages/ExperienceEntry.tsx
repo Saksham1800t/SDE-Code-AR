@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAR } from '../ar/useAR'
+import { brandBrowserTab } from '../components/pageLook'
 import { UnsupportedBrowser } from '../components/UnsupportedBrowser'
 import { QUERY_FLAG_BYPASS_DEVICE_CHECK, QUERY_PARAM_SITE } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
@@ -36,9 +37,7 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
   const surfaceRef = useRef<HTMLDivElement>(null)
   const ar = useAR(surfaceRef)
 
-  useEffect(() => {
-    document.title = experience.title
-  }, [experience])
+  useEffect(() => brandBrowserTab(experience), [experience])
 
   const start = () => {
     ar.enter() // AR where supported; otherwise the screen overlay is used

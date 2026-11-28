@@ -5,9 +5,11 @@
  */
 import { ADMIN_API } from '../src/shared/admin'
 import { isClientCode } from '../src/shared/clients'
+import type { ImageKind } from '../src/shared/design'
 import { parseSiteAddress } from '../src/utils/siteAddress'
 import { handleAdmin } from './admin'
 import type { ClientRow, Database } from './database'
+import { DESIGN_COLUMNS, serveImage, toDesign } from './design'
 import { reply } from './reply'
 
 export interface Env {
@@ -17,14 +19,15 @@ export interface Env {
   ADMIN_PASSWORD?: string
 }
 
-const CLIENT_PATH = /^\/api\/e\/([^/]+)$/
+/** A client's link, or one of its pictures. */
+const CLIENT_PATH = /^\/api\/e\/([^/]+)(?:\/(logo|picture))?$/
 
 const notFound = () => reply({ error: 'not-found' }, 404)
 
 async function readClient(code: string, env: Env, appOrigin: string): Promise<Response> {
   if (!isClientCode(code)) return notFound()
   const row = await env.DB.prepare(
-    'SELECT name, website_url, view, status FROM clients WHERE code = ?1',
+    `SELECT name, website_url, view, status, ${DESIGN_COLUMNS} FROM clients WHERE code = ?1`,
   )
     .bind(code)
     .first<ClientRow>()
@@ -37,18 +40,29 @@ async function readClient(code: string, env: Env, appOrigin: string): Promise<Re
     console.error(`Client "${code}" has an unusable website address`)
     return reply({ error: 'unavailable' }, 500)
   }
-  return reply({ status: 'active', name: row.name, siteUrl: site.url, view: row.view })
+  const { design, images } = toDesign(row)
+  return reply({
+    status: 'active',
+    name: row.name,
+    siteUrl: site.url,
+    view: row.view,
+    design,
+    images,
+  })
 }
 
 async function answer(request: Request, env: Env, url: URL): Promise<Response> {
   if (url.pathname.startsWith(`${ADMIN_API}/`)) return handleAdmin(request, env)
 
-  const code = CLIENT_PATH.exec(url.pathname)?.[1]
+  const [, code, image] = CLIENT_PATH.exec(url.pathname) ?? []
   if (!code) return notFound()
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return reply({ error: 'method-not-allowed' }, 405)
   }
-  return readClient(code, env, url.origin)
+  if (!image) return readClient(code, env, url.origin)
+  if (!isClientCode(code)) return notFound()
+  const found = await serveImage(env.DB, code, image as ImageKind, url.searchParams.get('v'))
+  return found ?? notFound()
 }
 
 export default {

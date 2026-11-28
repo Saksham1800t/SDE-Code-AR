@@ -55,6 +55,8 @@ const env = {
         run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) } }),
       }),
     }),
+    // Not used here: designs have their own checks.
+    batch: async () => {},
   },
   ASSETS: { fetch: async () => new Response('the app') },
 }

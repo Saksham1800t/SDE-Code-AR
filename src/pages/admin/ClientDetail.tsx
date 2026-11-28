@@ -13,6 +13,8 @@ interface ClientDetailProps {
   client: Client
   onChanged: (client: Client) => void
   onEdit: () => void
+  /** Opens the page editor. */
+  onDesign: () => void
   onError: (error: AdminError) => void
 }
 
@@ -26,7 +28,7 @@ function hostOf(address: string): string {
 }
 
 /** One client: its QR code and link, a test of its website, and pausing. */
-export function ClientDetail({ client, onChanged, onEdit, onError }: ClientDetailProps) {
+export function ClientDetail({ client, onChanged, onEdit, onDesign, onError }: ClientDetailProps) {
   const link = `${window.location.origin}${experiencePath(client.code)}`
   const file = `ar-qr-${client.code}`
   const { test, run } = useSiteTest()
@@ -91,6 +93,9 @@ export function ClientDetail({ client, onChanged, onEdit, onError }: ClientDetai
           onClick={() => run(client.siteUrl)}
         >
           {test ? 'Test again' : 'Test website'}
+        </button>
+        <button type="button" onClick={onDesign}>
+          Design page
         </button>
         <button type="button" onClick={onEdit}>
           Edit

@@ -8,6 +8,7 @@ import { buildShareUrl } from '../utils/shareUrl'
 import { Brand } from './Brand'
 import { BrandMark } from './BrandMark'
 import { ContactCard } from './ContactCard'
+import { pageLook } from './pageLook'
 import { QrCode } from './QrCode'
 import styles from './Screen.module.css'
 
@@ -40,26 +41,33 @@ interface UnsupportedBrowserProps {
 }
 
 /** On a computer: a code that continues on a phone. */
-function ComputerScreen({ experience, websiteUrl }: Omit<UnsupportedBrowserProps, 'issue'>) {
+export function ComputerScreen({
+  experience,
+  websiteUrl,
+}: Omit<UnsupportedBrowserProps, 'issue'>) {
   const share = buildShareUrl(
     window.location.origin,
     experiencePath(experience.id),
     hasQueryFlag(QUERY_FLAG_DEBUG),
   )
   return (
-    <main className={`${styles.screen} ${styles.branded}`}>
+    <main
+      className={`${styles.screen} ${styles.branded}`}
+      {...pageLook(experience)}
+      data-pick="background"
+    >
       <div className={styles.columns}>
         <div className={styles.column}>
           <p className={styles.lockup}>
             <BrandMark experience={experience} size={40} />
-            {experience.title}
+            <span data-pick="name">{experience.title}</span>
           </p>
           <h1 className={styles.headline}>
             Open it on your <em>Android phone</em>
           </h1>
           <p className={styles.text}>Scan the code with your camera, then open it in Chrome.</p>
           <div className={styles.row}>
-            <a className={styles.primary} href={websiteUrl}>
+            <a className={styles.primary} href={websiteUrl} data-pick="accent">
               Visit website
             </a>
             <a className={styles.secondary} href={contactLink()}>
@@ -99,7 +107,11 @@ export function UnsupportedBrowser({ issue, experience, websiteUrl }: Unsupporte
   const openInChrome = issue === 'not-chrome' && /Android/i.test(navigator.userAgent)
 
   return (
-    <main className={`${styles.screen} ${styles.branded}`}>
+    <main
+      className={`${styles.screen} ${styles.branded}`}
+      {...pageLook(experience)}
+      data-layout={experience.design?.layout}
+    >
       <Brand experience={experience} />
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.text}>{text}</p>

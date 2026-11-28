@@ -5,6 +5,7 @@ import {
   type FrameCheck,
   type Problems,
 } from '../shared/admin'
+import type { Design, ImageKind } from '../shared/design'
 
 const KNOWN_ERRORS = ['signed-out', 'not-set-up', 'wrong-password', 'too-many-tries'] as const
 
@@ -30,7 +31,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<Outcome<T>> {
   }
 }
 
-const change = (method: 'POST' | 'PATCH', body: unknown): RequestInit => ({
+const change = (method: 'POST' | 'PATCH' | 'PUT', body: unknown): RequestInit => ({
   method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
@@ -47,6 +48,16 @@ export const createClient = (client: ClientDetails & { code: string }) =>
 
 export const updateClient = (code: string, changes: Partial<Omit<Client, 'code'>>) =>
   call<{ client: Client }>(`clients/${code}`, change('PATCH', changes))
+
+/**
+ * Saves a client's design. A picture given as a `data:` address replaces the old one,
+ * `null` removes it, and one not mentioned stays.
+ */
+export const saveDesign = (
+  code: string,
+  design: Design,
+  images: Partial<Record<ImageKind, string | null>>,
+) => call<{ client: Client }>(`clients/${code}/design`, change('PUT', { design, images }))
 
 export const checkWebsite = (siteUrl: string) =>
   call<FrameCheck>('check', change('POST', { siteUrl }))

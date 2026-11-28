@@ -5,6 +5,7 @@
 import { parseSiteAddress } from '../utils/siteAddress'
 import type { ViewMode } from '../website/viewMode'
 import { isClientCode } from './clients'
+import type { Design, ImageVersions } from './design'
 
 export const ADMIN_API = '/admin/api'
 export const MAX_CLIENT_NAME_LENGTH = 60
@@ -22,6 +23,8 @@ export interface ClientDetails {
 export interface Client extends ClientDetails {
   code: string
   status: ClientStatus
+  design: Design
+  images: ImageVersions
 }
 
 /** What the server found out about showing a website inside the app. */

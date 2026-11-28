@@ -3,6 +3,7 @@
  * not depend on anything that exists on only one side.
  */
 import type { ViewMode } from '../website/viewMode'
+import { readDesign, readImageVersions, type Design, type ImageVersions } from './design'
 
 // Lowercase letters, numbers and inner hyphens, 2 to 40 characters.
 const CODE_PATTERN = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/
@@ -18,7 +19,14 @@ export const clientApiPath = (code: string) => `/api/e/${code}`
 
 /** What the server says about a client's link. A paused one keeps its website private. */
 export type ClientReply =
-  | { status: 'active'; name: string; siteUrl: string; view: ViewMode }
+  | {
+      status: 'active'
+      name: string
+      siteUrl: string
+      view: ViewMode
+      design: Design
+      images: ImageVersions
+    }
   | { status: 'paused'; name: string }
 
 /** Checks a reply that came over the network, returning null if it makes no sense. */
@@ -29,5 +37,13 @@ export function readClientReply(value: unknown): ClientReply | null {
   if (status === 'paused') return { status, name }
   if (status !== 'active' || typeof siteUrl !== 'string') return null
   if (view !== 'desktop' && view !== 'mobile') return null
-  return { status, name, siteUrl, view }
+  const { design, images } = value as Record<string, unknown>
+  return {
+    status,
+    name,
+    siteUrl,
+    view,
+    design: readDesign(design),
+    images: readImageVersions(images),
+  }
 }

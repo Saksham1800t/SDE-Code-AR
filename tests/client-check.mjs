@@ -70,7 +70,7 @@ const json = async (path) => {
 }
 
 let answer = await json('/api/e/acme')
-check('server: an active link', answer.status === 200 && JSON.stringify(answer.body) === JSON.stringify({ status: 'active', name: 'Acme', siteUrl: 'https://acme.example/', view: 'mobile' }), JSON.stringify(answer.body))
+check('server: an active link', answer.status === 200 && JSON.stringify(answer.body) === JSON.stringify({ status: 'active', name: 'Acme', siteUrl: 'https://acme.example/', view: 'mobile', design: {}, images: {} }), JSON.stringify(answer.body))
 check('server: answers are not cached', answer.headers.get('cache-control') === 'no-store')
 answer = await json('/api/e/resting')
 check('server: a paused link keeps its website private', answer.status === 200 && answer.body.status === 'paused' && !JSON.stringify(answer.body).includes('secret'))
@@ -94,7 +94,7 @@ let result = await loadClient('acme')
 check('app: finds a client', result.kind === 'found' && result.reply.status === 'active')
 const experience = clientExperience('acme', result.reply)
 check('app: presents it under the client\'s name', experience.title === 'Acme' && experience.tagline === 'acme.example' && experience.view === 'mobile' && !experience.logo)
-check('app: with the powered-by badge', experience.watermark === 'Powered by SDE View')
+check('app: with the powered-by badge', experience.watermark === 'Powered by SDE View' && !experience.ours)
 check('app: knows a missing link', (await loadClient('nobody')).kind === 'missing')
 check('app: knows a paused link', (await loadClient('resting')).reply?.status === 'paused')
 for (const [name, fetch] of [

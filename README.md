@@ -41,7 +41,8 @@ The npm cache stays in the project (`.npmrc`).
 `npm test` runs every `tests/*-check.mjs`. They cover gestures, the pointer, window
 moving and resizing, AR placement math, the hand model's pose, addresses, the
 messages sent to other websites, client links with their database table and server,
-the admin server with its sign-in, and the front page with what search engines are told.
+the admin server with its sign-in, clients' page designs, and the front page with what
+search engines are told.
 
 To try the app in a desktop browser with a simulated hand and AR session, run
 `npm run dev` and open
@@ -108,6 +109,31 @@ download as PNG or SVG) and lets you:
   hand control script answers. A failed test does not prevent saving.
 - **Pause or resume** the link. Clients are never deleted, so a printed code is never
   given to someone else.
+- **Design page:** change how the client's pages look; see [below](#page-design).
+
+### Page design
+
+The editor shows the client's phone start screen and computer screen, drawn by the
+same components visitors get. Clicking part of a preview opens its setting. Nothing
+changes for visitors until **Save**.
+
+| Setting    | Choices                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| Logo       | PNG, JPEG or WebP; resized to 512 pixels, at most 200 kB                |
+| Words      | Display name, and the line under it (or none)                           |
+| Colour     | Buttons and highlights; text on and beside them is adjusted to stay readable |
+| Theme      | Dark or light                                                           |
+| Background | Glow, solid, or a picture (resized to 1440 pixels, at most 450 kB)      |
+| Font       | Modern, classic or technical, from the fonts on the visitor's device    |
+| Layout     | Centred, logo on the left, or a banner (phones only)                    |
+
+The browser tab takes the name and logo. The design is stored in the database
+(`clients.design` and `client_images`, added by
+[`0003_design.sql`](migrations/0003_design.sql)); a client without one has the usual
+look. Only these settings can be stored: no markup, styles or scripts. Pictures are
+redrawn in the browser before upload and checked by their contents on the server, and
+anyone who knows a client's link can fetch them. The AR view, the paused page and the
+wording of buttons cannot be changed yet.
 
 ### Admin login
 

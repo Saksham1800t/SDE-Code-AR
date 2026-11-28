@@ -7,6 +7,7 @@ import styles from './Admin.module.css'
 import { ClientDetail } from './ClientDetail'
 import { ClientForm } from './ClientForm'
 import { ClientName } from './ClientName'
+import { DesignStudio } from './design/DesignStudio'
 import { SignIn } from './SignIn'
 
 const NOT_SET_UP = {
@@ -26,7 +27,10 @@ type Data =
   | { status: 'ready'; clients: Client[] }
 
 /** What the right-hand side (the whole screen on a phone) is showing. */
-type View = { kind: 'list' } | { kind: 'client' | 'edit'; code: string } | { kind: 'add' }
+type View =
+  | { kind: 'list' }
+  | { kind: 'client' | 'edit' | 'design'; code: string }
+  | { kind: 'add' }
 
 const byName = (a: Client, b: Client) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.code.localeCompare(b.code)
@@ -101,12 +105,15 @@ export default function AdminPage() {
     `${client.name} ${client.code} ${client.siteUrl}`.toLowerCase().includes(wanted),
   )
 
-  const keep = (client: Client) => {
+  const store = (client: Client) => {
     setData({
       status: 'ready',
       clients: [...clients.filter((other) => other.code !== client.code), client].sort(byName),
     })
     setFailed(false)
+  }
+  const keep = (client: Client) => {
+    store(client)
     setView({ kind: 'client', code: client.code })
   }
 
@@ -123,6 +130,19 @@ export default function AdminPage() {
     setSearch('')
     setFailed(false)
     setData({ status: 'error', error: 'signed-out' })
+  }
+
+  // The page editor takes the whole screen.
+  if (view.kind === 'design' && chosen) {
+    return (
+      <DesignStudio
+        key={chosen.code}
+        client={chosen}
+        onSaved={store}
+        onClose={() => setView({ kind: 'client', code: chosen.code })}
+        onError={report}
+      />
+    )
   }
 
   return (
@@ -193,6 +213,7 @@ export default function AdminPage() {
               client={chosen}
               onChanged={keep}
               onEdit={() => setView({ kind: 'edit', code: chosen.code })}
+              onDesign={() => setView({ kind: 'design', code: chosen.code })}
               onError={report}
             />
           ) : (

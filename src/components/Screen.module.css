@@ -11,13 +11,98 @@
   overscroll-behavior: contain;
   text-align: center;
   background: var(--color-bg);
+  /* Said again here, for a client whose theme changes it. */
+  color: var(--color-text);
 }
 
 /* The violet glow of the website's own share picture. */
 .branded {
   background:
-    radial-gradient(70% 40% at 50% 16%, rgb(138 43 226 / 36%), transparent 75%),
+    radial-gradient(70% 40% at 50% 16%, var(--color-glow, rgb(138 43 226 / 36%)), transparent 75%),
     var(--color-bg);
+}
+
+/* ── A client's design (see `pageLook.ts`) ── */
+.branded[data-background='solid'] {
+  background: var(--color-bg);
+}
+
+/* The picture, veiled in the page's colour so that words can be read on it. */
+.branded[data-background='picture'] {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-bg) 62%, transparent),
+      color-mix(in srgb, var(--color-bg) 92%, transparent) 65%
+    ),
+    var(--page-picture) center / cover,
+    var(--color-bg);
+}
+
+.branded[data-theme='light'] .powered img {
+  filter: invert(1); /* our logo is white */
+}
+
+.branded[data-theme='light'] .card {
+  border-color: var(--color-border);
+}
+
+/* Layout "left": the logo beside the name. */
+.branded[data-layout='left'] .brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-content: center;
+  align-items: center;
+  width: min(100%, 340px);
+  text-align: left;
+}
+
+.branded[data-layout='left'] .brand > :first-child {
+  grid-row: span 2;
+}
+
+.branded[data-layout='left'] .brandName {
+  align-self: end;
+  margin: 0;
+  font-size: 26px;
+}
+
+.branded[data-layout='left'] .brand > .text {
+  align-self: start;
+}
+
+.branded[data-layout='left'] .powered {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Layout "banner": a band across the top, with the logo over its edge. */
+.branded[data-layout='banner'] {
+  justify-content: flex-start;
+}
+
+.branded[data-layout='banner'][data-background='picture'] {
+  background: var(--color-bg); /* the picture is in the banner */
+}
+
+.branded[data-layout='banner'] .brand {
+  align-self: stretch;
+  margin: calc(-24px - env(safe-area-inset-top)) -24px 0;
+}
+
+.branded[data-layout='banner'] .brand::before {
+  content: '';
+  align-self: stretch;
+  height: calc(140px + env(safe-area-inset-top));
+  background:
+    var(--page-picture, linear-gradient(135deg, var(--color-accent-deep), var(--color-accent-light)))
+    center / cover;
+}
+
+.branded[data-layout='banner'] .brand > :first-child {
+  position: relative;
+  margin-top: -48px;
+  border: 4px solid var(--color-bg);
 }
 
 /* While the admin panel, which is light, is on its way. */
@@ -41,6 +126,8 @@
 
 .logo {
   display: block;
+  border-radius: 22%;
+  object-fit: contain;
 }
 
 .brandName {
@@ -70,7 +157,7 @@
   gap: 8px;
   margin: 12px 0 0;
   padding: 4px 12px;
-  border: 1px solid rgb(138 43 226 / 80%);
+  border: 1px solid var(--color-accent);
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;

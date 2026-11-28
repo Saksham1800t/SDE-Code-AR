@@ -5,15 +5,25 @@
  */
 import { ADMIN_API, checkDetails, codeProblem, readWebsite, type Client, type FrameCheck } from '../src/shared/admin'
 import type { ClientRow, Database } from './database'
+import { DESIGN_COLUMNS, saveDesign, toDesign } from './design'
 import { framingRefusal } from './framing'
 import { reply } from './reply'
 import { isSignedIn, signIn, signOut, TRY_WINDOW_S, usablePassword } from './session'
 
 const CHECK_TIMEOUT_MS = 8000
 const MAX_BODY_LENGTH = 5000
-const COLUMNS = 'code, name, website_url, view, status'
+/** A design may carry both of its pictures. */
+const MAX_DESIGN_LENGTH = 1_000_000
+const COLUMNS = `code, name, website_url, view, status, ${DESIGN_COLUMNS}`
 
-const toClient = ({ website_url, ...row }: ClientRow): Client => ({ ...row, siteUrl: website_url })
+const toClient = ({ code, name, website_url, view, status, ...row }: ClientRow): Client => ({
+  code,
+  name,
+  siteUrl: website_url,
+  view,
+  status,
+  ...toDesign(row),
+})
 const error = (kind: string, status: number) => reply({ error: kind }, status)
 
 const findClient = (db: Database, code: string) =>
@@ -24,11 +34,15 @@ const findClient = (db: Database, code: string) =>
  * app's own pages. Another website can make a signed-in browser send requests here,
  * but not with this content type, nor claiming this origin.
  */
-async function readChange(request: Request, appOrigin: string): Promise<Record<string, unknown> | null> {
+async function readChange(
+  request: Request,
+  appOrigin: string,
+  maxLength = MAX_BODY_LENGTH,
+): Promise<Record<string, unknown> | null> {
   if (request.headers.get('Origin') !== appOrigin) return null
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) return null
   const text = await request.text()
-  if (text.length > MAX_BODY_LENGTH) return null
+  if (text.length > maxLength) return null
   try {
     const value: unknown = JSON.parse(text)
     return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
@@ -147,7 +161,7 @@ export async function handleAdmin(
   if (!password) return error('not-set-up', 503)
 
   const url = new URL(request.url)
-  const [resource, code, ...rest] = url.pathname.slice(ADMIN_API.length + 1).split('/')
+  const [resource, code, part, ...rest] = url.pathname.slice(ADMIN_API.length + 1).split('/')
   const { method } = request
 
   if (method === 'POST' && !code && (resource === 'sign-in' || resource === 'sign-out')) {
@@ -157,7 +171,15 @@ export async function handleAdmin(
   }
   // Before anything else, so that a stranger learns nothing, not even what exists.
   if (!(await isSignedIn(request, env.DB, password))) return error('signed-out', 401)
-  if (rest.length > 0) return error('not-found', 404)
+
+  if (method === 'PUT' && resource === 'clients' && code && part === 'design' && !rest.length) {
+    const body = await readChange(request, url.origin, MAX_DESIGN_LENGTH)
+    if (!body) return error('bad-request', 400)
+    if (!(await findClient(env.DB, code))) return error('not-found', 404)
+    const refused = await saveDesign(env.DB, code, body)
+    return refused ?? reply({ client: toClient((await findClient(env.DB, code))!) })
+  }
+  if (part !== undefined) return error('not-found', 404)
 
   if (method === 'GET' && resource === 'clients' && !code) {
     return listClients(env.DB)

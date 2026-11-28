@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Brand } from '../components/Brand'
 import { ContactCard } from '../components/ContactCard'
+import { pageLook } from '../components/pageLook'
 import styles from '../components/Screen.module.css'
 import type { ExperienceDefinition } from '../config/experiences'
 import { HandTracker } from '../hand/HandTracker'
@@ -16,21 +17,29 @@ interface LandingProps {
   experience: ExperienceDefinition
   /** Called straight from a tap, which opening AR needs. */
   onStart: () => void
+  /** Only being looked at, in the admin panel: nothing is prepared. */
+  preview?: boolean
 }
 
 /** The start screen, on a phone that can run the experience. */
-export function Landing({ experience, onStart }: LandingProps) {
+export function Landing({ experience, onStart, preview }: LandingProps) {
   // Download the hand model while the visitor reads, so tracking starts sooner.
   useEffect(() => {
+    if (preview) return
     HandTracker.load().catch(() => {
       // Retried, and reported, when the experience starts.
     })
-  }, [])
+  }, [preview])
 
   return (
-    <main className={`${styles.screen} ${styles.branded}`}>
+    <main
+      className={`${styles.screen} ${styles.branded}`}
+      {...pageLook(experience)}
+      data-layout={experience.design?.layout}
+      data-pick="background"
+    >
       <Brand experience={experience} />
-      <button type="button" className={styles.primary} onClick={onStart}>
+      <button type="button" className={styles.primary} onClick={onStart} data-pick="accent">
         Open in AR
       </button>
       <ul className={styles.gestures}>
