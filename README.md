@@ -169,7 +169,7 @@ dashboard, create a Worker from the GitHub repository with:
 
 | Setting           | Value                            |
 | ----------------- | -------------------------------- |
-| Project name      | `sde-code-ar` (as in `wrangler.jsonc`) |
+| Project name      | `ar` (as in `wrangler.jsonc`)    |
 | Production branch | `saksham`                        |
 | Build command     | `npm run build`                  |
 | Deploy command    | `npx wrangler deploy`            |
