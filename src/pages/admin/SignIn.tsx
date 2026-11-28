@@ -28,7 +28,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     <div className={styles.page}>
       <main className={styles.signIn}>
         <form className={styles.form} onSubmit={submit}>
-          <img src={BRAND_LOGO_URL} alt="" width="48" height="48" />
+          <img className={styles.mark} src={BRAND_LOGO_URL} alt="" width="40" height="40" />
           <h2>{ADMIN_TITLE}</h2>
           {/* There is one account; naming it lets a password manager save the entry. */}
           <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />

@@ -133,9 +133,10 @@ There is one password and no other account. Until it is set, nobody can sign in.
 The **Contact us** buttons open an email to `CONTACT_EMAIL` in
 [`src/config/constants.ts`](src/config/constants.ts), which every visitor can read.
 `BRAND_NAME` names the app, and with `BRAND_LOGO_URL` makes the badge in the corner of
-the camera view. The camera and admin screens take their colours from the top of
-[`src/index.css`](src/index.css); the light front page has its own in
-[`Home.module.css`](src/pages/Home.module.css).
+the camera view. The camera screens take their colours from the top of
+[`src/index.css`](src/index.css). The light front page and admin panel have their own,
+in [`Home.module.css`](src/pages/Home.module.css) and
+[`Admin.module.css`](src/pages/admin/Admin.module.css).
 
 ## Front page and search engines
 

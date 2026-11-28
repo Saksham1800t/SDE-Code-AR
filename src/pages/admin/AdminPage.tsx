@@ -51,12 +51,14 @@ export default function AdminPage() {
 
   useEffect(() => {
     document.title = ADMIN_TITLE
+    // The phone's address bar takes the colour of the white header.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ffffff')
     load()
   }, [load])
 
   if (data.status === 'loading') {
     return (
-      <main className={screenStyles.screen}>
+      <main className={`${screenStyles.screen} ${screenStyles.light}`}>
         <div className={screenStyles.spinner} aria-label="Loading" />
       </main>
     )
@@ -75,17 +77,18 @@ export default function AdminPage() {
     }
     const { title, text, action } = data.error === 'not-set-up' ? NOT_SET_UP : FAILED
     return (
-      <main className={screenStyles.screen} role="alert">
-        <h1 className={screenStyles.title}>{title}</h1>
-        <p className={screenStyles.text}>{text}</p>
-        <button
-          type="button"
-          className={screenStyles.primary}
-          onClick={() => window.location.reload()}
-        >
-          {action}
-        </button>
-      </main>
+      <div className={styles.page}>
+        <main className={styles.signIn} role="alert">
+          <div className={styles.form}>
+            <img className={styles.mark} src={BRAND_LOGO_URL} alt="" width="40" height="40" />
+            <h2>{title}</h2>
+            <p className={styles.message}>{text}</p>
+            <button type="button" className={styles.primary} onClick={() => window.location.reload()}>
+              {action}
+            </button>
+          </div>
+        </main>
+      </div>
     )
   }
 
@@ -125,7 +128,7 @@ export default function AdminPage() {
   return (
     <div className={styles.page}>
       <header className={styles.top}>
-        <img src={BRAND_LOGO_URL} alt="" width="28" height="28" />
+        <img className={styles.mark} src={BRAND_LOGO_URL} alt="" width="26" height="26" />
         <h1>{ADMIN_TITLE}</h1>
         <button type="button" className={styles.signOut} onClick={leave}>
           Sign out

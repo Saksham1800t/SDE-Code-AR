@@ -26,7 +26,7 @@ export default function App() {
       return (
         <Suspense
           fallback={
-            <main className={screenStyles.screen}>
+            <main className={`${screenStyles.screen} ${screenStyles.light}`}>
               <div className={screenStyles.spinner} aria-label="Loading" />
             </main>
           }

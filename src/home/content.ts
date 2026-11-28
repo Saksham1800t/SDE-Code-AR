@@ -3,15 +3,22 @@
  * words, so say only what the app does. Sample businesses are made up.
  */
 
+export type SamplePage =
+  | { kind: 'menu'; title: string; note: string; items: [string, string, string][]; action: string }
+  | { kind: 'shop'; title: string; note: string; products: [string, string, string][]; action: string }
+  | { kind: 'work'; title: string; note: string; pieces: [string, string, string][] }
+  | { kind: 'guide'; title: string; steps: [string, string][]; done: number; action: string }
+
 export interface Sample {
   label: string
   /** The sample website drawn in the window. */
   address: string
   brand: string
-  headline: [string, string]
-  action: string
-  colors: [string, string]
-  cards: [string, string][]
+  links: string[]
+  /** The page’s background, and the colour of the website’s name. */
+  paper: string
+  ink: string
+  page: SamplePage
   /** How such a business would use the app, shown under the window. */
   flowTitle: string
   steps: [string, string][]
@@ -22,14 +29,22 @@ export const SAMPLES: Sample[] = [
     label: 'Café',
     address: 'brewhouse.example',
     brand: 'Brewhouse',
-    headline: ['Fresh coffee,', 'roasted daily'],
-    action: 'See the menu',
-    colors: ['#8a4b2a', '#e08a3c'],
-    cards: [
-      ['Espresso', 'Rich and short'],
-      ['Flat white', 'Smooth and milky'],
-      ['Cold brew', 'Steeped overnight'],
-    ],
+    links: ['Menu', 'Visit', 'Order'],
+    paper: '#fbf4ea',
+    ink: '#5b3420',
+    page: {
+      kind: 'menu',
+      title: 'Today’s menu',
+      note: 'Fresh from seven in the morning',
+      items: [
+        ['Espresso', 'Rich and short', '2.50'],
+        ['Flat white', 'Smooth and milky', '3.50'],
+        ['Cold brew', 'Steeped overnight', '4.00'],
+        ['Banana bread', 'Baked today, served warm', '3.00'],
+        ['Cinnamon bun', 'With soft icing', '3.20'],
+      ],
+      action: 'Order at your table',
+    },
     flowTitle: 'How a café uses SDE View',
     steps: [
       ['We add your menu page', 'Send us your café’s website address.'],
@@ -41,14 +56,20 @@ export const SAMPLES: Sample[] = [
     label: 'Shop',
     address: 'stride.example',
     brand: 'Stride',
-    headline: ['New season', 'sneakers'],
-    action: 'Shop now',
-    colors: ['#1a2f9e', '#2f7bff'],
-    cards: [
-      ['Runner', 'Light on the road'],
-      ['Court', 'Classic leather'],
-      ['Trail', 'Grip for rough ground'],
-    ],
+    links: ['New', 'Men', 'Women'],
+    paper: '#ffffff',
+    ink: '#15161a',
+    page: {
+      kind: 'shop',
+      title: 'New arrivals',
+      note: 'Light shoes for long days',
+      products: [
+        ['Runner', '59.00', '#2457ff'],
+        ['Court', '49.00', '#e0763c'],
+        ['Trail', '72.00', '#1f8a6d'],
+      ],
+      action: 'Shop now',
+    },
     flowTitle: 'How a shop uses SDE View',
     steps: [
       ['We add your shop’s website', 'Send us the page with your new arrivals.'],
@@ -59,15 +80,23 @@ export const SAMPLES: Sample[] = [
   {
     label: 'Portfolio',
     address: 'ava.example',
-    brand: 'Ava Studio',
-    headline: ['Design people', 'remember'],
-    action: 'View work',
-    colors: ['#0f5b52', '#23b89a'],
-    cards: [
-      ['Branding', 'Names and logos'],
-      ['Websites', 'Fast and clear'],
-      ['Print', 'Posters and menus'],
-    ],
+    brand: 'Ava Rao',
+    links: ['Work', 'About', 'Contact'],
+    paper: '#ffffff',
+    ink: '#0f5b52',
+    page: {
+      kind: 'work',
+      title: 'Design people remember.',
+      note: 'Selected work by a brand designer',
+      pieces: [
+        ['Juice labels', '#0f5b52', '#23b89a'],
+        ['Run club', '#c4521c', '#f09a3e'],
+        ['Peak festival', '#1a2f9e', '#2f7bff'],
+        ['Radio station', '#9e2650', '#e0607f'],
+        ['App icons', '#3a2b8f', '#7a63e6'],
+        ['Surf school', '#0b6285', '#27a9c9'],
+      ],
+    },
     flowTitle: 'How a designer uses SDE View',
     steps: [
       ['We add your portfolio', 'Send us the address of your work page.'],
@@ -79,14 +108,20 @@ export const SAMPLES: Sample[] = [
     label: 'Product',
     address: 'echo.example',
     brand: 'Echo',
-    headline: ['Set up in', 'three steps'],
-    action: 'Start',
-    colors: ['#3a2b8f', '#7a63e6'],
-    cards: [
-      ['Plug in', 'Any wall socket'],
-      ['Pair', 'Open Bluetooth'],
-      ['Play', 'Pick your music'],
-    ],
+    links: ['Guide', 'Support'],
+    paper: '#ffffff',
+    ink: '#3a2b8f',
+    page: {
+      kind: 'guide',
+      title: 'Set up in 3 steps',
+      steps: [
+        ['Plug it in', 'Use any wall socket'],
+        ['Pair your phone', 'Open Bluetooth and choose Echo'],
+        ['Play music', 'Pick a song and press play'],
+      ],
+      done: 1,
+      action: 'Next step',
+    },
     flowTitle: 'How a product maker uses SDE View',
     steps: [
       ['We add your product page', 'Send us the address of your setup guide.'],

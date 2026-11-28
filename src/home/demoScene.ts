@@ -26,11 +26,11 @@ import {
 } from 'three'
 import { HOME_DEMO_MAX_SIZE, HOME_DEMO_MAX_TURN, HOME_DEMO_MIN_SIZE } from '../config/constants'
 import type { Sample } from './content'
+import { drawSite, PICTURE } from './drawSite'
 
-/** The window's size, and its picture's, in scene units and pixels. */
+/** The window's size in scene units, in the same proportions as its picture. */
 const WIDTH = 3.6
 const HEIGHT = 2.25
-export const PICTURE = { width: 1440, height: 900 }
 const FIELD_OF_VIEW = 35
 const FLOOR_Y = -1.75
 const BLUE = '#2457ff'
@@ -47,80 +47,6 @@ export interface DemoScene {
   show: (sample: Sample) => void
   reset: () => void
   dispose: () => void
-}
-
-function rounded(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath()
-  g.roundRect(x, y, w, h, r)
-  g.fill()
-}
-
-/** Draws a sample website, at twice the size it is usually seen. */
-export function drawSite(canvas: HTMLCanvasElement, site: Sample) {
-  const g = canvas.getContext('2d')!
-  const { width: W, height: H } = canvas
-  const font = (size: number, weight = 400) =>
-    (g.font = `${weight} ${size}px system-ui, 'Segoe UI', Roboto, sans-serif`)
-  g.clearRect(0, 0, W, H)
-  g.textAlign = 'left'
-  g.textBaseline = 'middle'
-  g.fillStyle = '#fff'
-  rounded(g, 0, 0, W, H, 44)
-
-  // The browser's bar.
-  g.fillStyle = '#d4d4dc'
-  for (let i = 0; i < 3; i += 1) {
-    g.beginPath()
-    g.arc(46 + i * 34, 48, 11, 0, Math.PI * 2)
-    g.fill()
-  }
-  g.fillStyle = '#f1f1f5'
-  rounded(g, 160, 24, 560, 48, 24)
-  g.fillStyle = '#6c6c78'
-  font(26)
-  g.fillText(site.address, 188, 49)
-  g.fillStyle = '#e6e6ec'
-  g.fillRect(0, 96, W, 2)
-
-  // Navigation.
-  g.fillStyle = '#15161a'
-  font(38, 800)
-  g.fillText(site.brand, 48, 150)
-  font(28, 600)
-  g.fillStyle = '#55575f'
-  ;['Home', 'About', 'Contact'].forEach((word, i) => g.fillText(word, W - 400 + i * 128, 150))
-
-  // Banner.
-  const banner = g.createLinearGradient(48, 200, W - 48, 560)
-  banner.addColorStop(0, site.colors[0])
-  banner.addColorStop(1, site.colors[1])
-  g.fillStyle = banner
-  rounded(g, 48, 196, W - 96, 390, 28)
-  g.fillStyle = '#fff'
-  font(76, 800)
-  site.headline.forEach((line, i) => g.fillText(line, 104, 296 + i * 88))
-  rounded(g, 104, 462, 300, 76, 38)
-  g.fillStyle = '#15161a'
-  font(30, 700)
-  g.textAlign = 'center'
-  g.fillText(site.action, 254, 501)
-  g.textAlign = 'left'
-
-  // Cards.
-  const w = (W - 96 - 48) / 3
-  site.cards.forEach(([title, text], i) => {
-    const x = 48 + i * (w + 24)
-    g.fillStyle = '#f2f2f6'
-    rounded(g, x, 622, w, H - 622 - 44, 24)
-    g.fillStyle = site.colors[1]
-    rounded(g, x + 30, 654, 62, 62, 16)
-    g.fillStyle = '#15161a'
-    font(34, 700)
-    g.fillText(title, x + 30, 758)
-    g.fillStyle = '#6c6c78'
-    font(26)
-    g.fillText(text, x + 30, 806)
-  })
 }
 
 function softShadow(): CanvasTexture {
@@ -218,7 +144,8 @@ export function mountDemoScene(box: HTMLElement, first: Sample, onGrab: () => vo
   )
   // Drawn after the page, so that it stays on top.
   cursor.children.forEach((part) => (part.renderOrder = 2))
-  cursor.position.set(0.5, -0.25, 0.03)
+  // Starts low on the right, clear of most of the writing.
+  cursor.position.set(1.32, -0.76, 0.03)
 
   // Larger, unseen areas, so that the handles are easy to take hold of with a finger.
   const unseen = new MeshBasicMaterial({ visible: false })
@@ -335,7 +262,7 @@ export function mountDemoScene(box: HTMLElement, first: Sample, onGrab: () => vo
     camera.aspect = w / h
     const half = Math.tan((FIELD_OF_VIEW * Math.PI) / 360)
     // Far enough that the whole window fits, however narrow the box is.
-    distance = Math.max(3.5 / (2 * half), 4.2 / (2 * half * camera.aspect))
+    distance = Math.max(3.15 / (2 * half), 4 / (2 * half * camera.aspect))
     const seenHeight = 2 * half * distance
     limit.set(
       Math.max(0, (seenHeight * camera.aspect - WIDTH) / 2),

@@ -1,8 +1,24 @@
+/* The admin panel: light, like the front page. */
 .page {
+  --color-bg: #f7f6f2;
+  --color-surface: #fff;
+  --color-field: #faf9f6;
+  --color-chosen: #f1efe8;
+  --color-border: #e2dfd5;
+  --color-text: #15161a;
+  --color-muted: #63656d;
+  --color-action: #15161a;
+  --color-on-action: #fff;
+  --color-link: #2457ff;
+  --color-accent-light: #2457ff;
+  --radius: 10px;
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  color-scheme: light;
   font-size: 14px;
   /* Unlike the AR view, text here can be selected. */
   user-select: text;
@@ -13,45 +29,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .top h1 {
   margin: 0;
   font-size: 18px;
+  font-weight: 800;
+}
+
+/* The logo is white, so it sits on a dark tile. */
+.mark {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--color-action);
 }
 
 .page .signOut {
   margin-left: auto;
   padding: 0;
   border: 0;
-  color: var(--color-accent-light);
+  color: var(--color-muted);
   font-size: 13px;
-}
-
-.link a {
-  color: var(--color-accent-light);
-  white-space: nowrap;
-}
-
-.signIn {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 24px 16px;
-  overflow-y: auto;
-}
-
-/* Centred, but never pushed out of reach when the keyboard leaves little room. */
-.signIn form {
-  width: min(100%, 320px);
-  margin: auto;
-}
-
-.signIn img,
-.signIn h2 {
-  align-self: center;
 }
 
 .split {
@@ -67,20 +69,23 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   overflow-y: auto;
 }
 
 .list {
   border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .pane {
   align-items: center;
+  padding-top: 22px;
 }
 
 .pane > * {
-  width: min(100%, 460px);
+  flex-shrink: 0;
+  width: min(100%, 480px);
 }
 
 .page button {
@@ -89,10 +94,10 @@
   padding: 0 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .page button:disabled {
@@ -101,9 +106,9 @@
 }
 
 .page .primary {
-  border-color: transparent;
-  background: var(--color-accent-deep);
-  color: var(--color-on-accent);
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .page input {
@@ -113,12 +118,18 @@
   padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
 }
 
+.page input:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 1px;
+}
+
 .page input:disabled {
+  background: var(--color-chosen);
   color: var(--color-muted);
 }
 
@@ -127,15 +138,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 52px;
+  min-height: 54px;
   padding: 6px 10px;
   border-color: transparent;
+  border-radius: 12px;
   text-align: left;
 }
 
 .page .item[aria-current='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-surface);
+  border-color: var(--color-action);
+  background: var(--color-chosen);
 }
 
 .who {
@@ -151,9 +163,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  background: var(--color-accent-deep);
-  color: var(--color-on-accent);
+  border-radius: 10px;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 800;
 }
 
@@ -184,18 +196,23 @@
 }
 
 .dot.active {
-  background: var(--color-success);
+  background: #1fa463;
 }
 
 .dot.paused {
-  background: #fbbf24;
+  background: #e8a600;
 }
 
+/* The chosen client, and the form for one, each on a white sheet. */
 .detail,
 .form {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
 }
 
 .heading {
@@ -206,35 +223,35 @@
 }
 
 .pill {
-  padding: 2px 12px;
+  padding: 3px 12px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
 }
 
 .pill.active {
-  background: rgb(63 185 80 / 16%);
-  color: #4ade80;
+  background: #dff4e6;
+  color: #14763f;
 }
 
 .pill.paused {
-  background: rgb(210 153 34 / 18%);
-  color: #fbbf24;
+  background: #fdf0d2;
+  color: #8a5a00;
 }
 
 .qr {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .code {
-  width: min(230px, 100%);
+  width: min(220px, 100%);
   height: auto;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
 }
 
 .downloads {
@@ -249,15 +266,17 @@
   gap: 10px;
   padding: 4px 4px 4px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border-radius: 12px;
+  background: var(--color-field);
 }
 
 .link a {
   overflow: hidden;
+  color: var(--color-link);
   font-family: ui-monospace, monospace;
   font-size: 13px;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .results {
@@ -270,29 +289,32 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: var(--color-chosen);
   font-size: 13px;
   font-weight: 600;
 }
 
 .result.good {
-  background: rgb(63 185 80 / 14%);
-  color: #4ade80;
+  background: #dff4e6;
+  color: #14763f;
 }
 
 .result.bad {
-  background: rgb(255 107 107 / 14%);
-  color: #ff9b9b;
+  background: #fdeaea;
+  color: #a8231a;
 }
 
 .result.unsure {
-  background: rgb(210 153 34 / 16%);
-  color: #fbbf24;
+  background: #fdf0d2;
+  color: #7a5000;
 }
 
 .snippet {
   display: block;
   margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-surface);
   color: var(--color-text);
   font-size: 12px;
   font-weight: 400;
@@ -302,6 +324,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -345,12 +368,14 @@
 }
 
 .page .choice button[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--color-accent-deep);
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .problem {
-  color: #fcd34d;
+  color: #a8231a;
+  font-weight: 600;
 }
 
 .empty {
@@ -361,6 +386,38 @@
 
 .page .back {
   display: none;
+}
+
+/* Signing in, and the other screens that stand alone. */
+.signIn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+/* Centred, but never pushed out of reach when the keyboard leaves little room. */
+.signIn .form {
+  width: min(100%, 340px);
+  margin: auto;
+}
+
+.signIn .mark {
+  align-self: center;
+  padding: 10px;
+  border-radius: 14px;
+}
+
+.signIn h2 {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.message {
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
 }
 
 /* On a phone: the list, or the chosen client, one at a time. */
@@ -378,10 +435,23 @@
     display: none;
   }
 
+  .pane {
+    padding-top: 12px;
+  }
+
+  /* No sheet round them: the screen is narrow enough as it is. */
+  .pane .detail,
+  .pane .form {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
   .page .back {
     display: block;
     border: 0;
-    color: var(--color-accent-light);
+    background: transparent;
+    color: var(--color-muted);
     text-align: left;
   }
 }

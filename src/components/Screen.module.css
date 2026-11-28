@@ -20,6 +20,13 @@
     var(--color-bg);
 }
 
+/* While the admin panel, which is light, is on its way. */
+.light {
+  --color-border: #e2dfd5;
+  --color-accent-light: #15161a;
+  background: #f7f6f2;
+}
+
 .brand {
   display: flex;
   flex-direction: column;

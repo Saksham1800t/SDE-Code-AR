@@ -25,8 +25,9 @@ const published = (path) => existsSync(new URL(`../public${path}`, import.meta.u
 
 check('the first sample exists', !!SAMPLES[FIRST_SAMPLE])
 for (const sample of SAMPLES) {
-  check(`${sample.label}: three steps and three cards`, sample.steps.length === 3 && sample.cards.length === 3 && !!sample.flowTitle)
+  check(`${sample.label}: three steps`, sample.steps.length === 3 && !!sample.flowTitle)
 }
+check('each sample has its own kind of page', new Set(SAMPLES.map((s) => s.page.kind)).size === SAMPLES.length)
 check('each example opens its own sample', new Set(USES.map((use) => use.sample)).size === USES.length && USES.every((use) => !!SAMPLES[use.sample]))
 for (const { picture } of [...GESTURES, ...USES]) check(`${picture} is published`, published(picture))
 for (const { picture } of USES) {
