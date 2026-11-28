@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ClientEntry } from './pages/ClientEntry'
 import { ExperienceEntry } from './pages/ExperienceEntry'
 import { NotFound } from './pages/NotFound'
 import { SitePage } from './pages/SitePage'
@@ -12,6 +13,8 @@ export default function App() {
   switch (route.kind) {
     case 'experience':
       return <ExperienceEntry experience={route.experience} />
+    case 'client':
+      return <ClientEntry code={route.code} />
     case 'site':
       return <SitePage site={SITES[route.sitePath]} />
     default:

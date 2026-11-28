@@ -1,4 +1,4 @@
-import { BRAND_LOGO_URL, QUERY_FLAG_DEBUG } from '../config/constants'
+import { QUERY_FLAG_DEBUG } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
 import { contactLink } from '../utils/contactLink'
 import { isHandheld, type SupportIssue } from '../utils/deviceSupport'
@@ -6,6 +6,7 @@ import { hasQueryFlag } from '../utils/queryFlags'
 import { experiencePath } from '../utils/routes'
 import { buildShareUrl } from '../utils/shareUrl'
 import { Brand } from './Brand'
+import { BrandMark } from './BrandMark'
 import { ContactCard } from './ContactCard'
 import { QrCode } from './QrCode'
 import styles from './Screen.module.css'
@@ -50,7 +51,7 @@ function ComputerScreen({ experience, websiteUrl }: Omit<UnsupportedBrowserProps
       <div className={styles.columns}>
         <div className={styles.column}>
           <p className={styles.lockup}>
-            <img src={BRAND_LOGO_URL} alt="" width="40" height="40" />
+            <BrandMark experience={experience} size={40} />
             {experience.title}
           </p>
           <h1 className={styles.headline}>

@@ -1,8 +1,8 @@
 # SDE Code AR
 
 The [SDE Code](https://sde-code-web.vercel.app/) website floating in front of your
-phone's rear camera, controlled with your bare hand. Web only, no backend, for
-**Android + Google Chrome**.
+phone's rear camera, controlled with your bare hand. A web app for **Android + Google Chrome**, with a small server on
+Cloudflare for client links.
 
 QR code or link → start screen → camera → website → point, pinch and scroll →
 anchored to a real surface with WebXR where supported.
@@ -39,8 +39,9 @@ The npm cache stays in the project (`.npmrc`).
 ## Tests
 
 `npm test` runs every `tests/*-check.mjs`. They cover gestures, the pointer, window
-moving and resizing, AR placement math, the hand model's pose, addresses and the
-messages sent to other websites.
+moving and resizing, AR placement math, the hand model's pose, addresses, the
+messages sent to other websites, and client links with their database table and
+server.
 
 To try the app in a desktop browser with a simulated hand and AR session, run
 `npm run dev` and open
@@ -54,6 +55,7 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 | Address       | Shows                                                        |
 | ------------- | ------------------------------------------------------------ |
 | `/`           | SDE Code in AR                                               |
+| `/e/<code>`   | A client's website; see [Client links](#client-links)        |
 | `/e/demo`     | A demo shop that is part of the app, for trying the gestures |
 | `/demo-site`  | The demo shop as an ordinary page                            |
 | anything else | "Experience not found"                                       |
@@ -63,10 +65,40 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 | `?debug=1`             | Shows the debug panel and draws the hand skeleton        |
 | `?bypassDeviceCheck=1` | Skips the Android + Chrome check                         |
 
-Experiences are listed in [`src/config/experiences.ts`](src/config/experiences.ts).
+Our own experiences are listed in
+[`src/config/experiences.ts`](src/config/experiences.ts).
 
 **Other devices.** A computer gets a QR code that continues on a phone. An iPhone or
 another unsupported browser gets a button to visit the website.
+
+## Client links
+
+`/e/<code>` opens a client's website under the client's name, with a **Powered by
+SDE Code** badge and our contact card. The app asks the server
+([`worker/index.ts`](worker/index.ts), at `/api/e/<code>`), which reads a Cloudflare
+D1 database. Clients are not stored in this repository.
+
+A code is 2 to 40 lowercase letters, numbers and inner hyphens; `admin`, `api`,
+`demo`, `e` and `sde` are reserved. Add a client in the database's console in the
+Cloudflare dashboard:
+
+```sql
+INSERT INTO clients (code, name, website_url) VALUES ('acme', 'Acme', 'https://acme.example/');
+```
+
+`view` can be `'desktop'` (default) or `'mobile'`. To stop a link, set its status
+rather than deleting it, so a printed code is never given to someone else:
+
+```sql
+UPDATE clients SET status = 'paused', updated_at = datetime('now') WHERE code = 'acme';
+```
+
+The client's website must allow being shown in a frame, and needs the
+[hand control script](#hand-controls-on-your-own-website) for gestures.
+
+`npm run dev` has no server. To see the client screens there, open
+`http://localhost:5173/tests/ar-test.html?path=/e/acme&api=active&bypassDeviceCheck=1`
+(`api` can also be `paused`, `missing` or `failed`).
 
 ## Contact and brand
 
@@ -173,6 +205,10 @@ dashboard, create a Worker from the GitHub repository with:
 | Production branch | `saksham`                        |
 | Build command     | `npm run build`                  |
 | Deploy command    | `npx wrangler deploy`            |
+
+Before the first deployment, create a D1 database named `sde-ar`, run the files in
+[`migrations/`](migrations) in its console, and put its ID in
+[`wrangler.jsonc`](wrangler.jsonc).
 
 Every push to that branch then builds and publishes the app.
 [`wrangler.jsonc`](wrangler.jsonc) sends unknown paths to the app, and

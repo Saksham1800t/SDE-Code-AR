@@ -1,11 +1,26 @@
-// Hosting on Cloudflare: the built app, served as static files.
+// Hosting on Cloudflare: the built app as static files, with a small server.
 {
   // Must be the same as the project's name in the Cloudflare dashboard.
   "name": "ar",
   "compatibility_date": "2026-11-01",
+  // Looks up client links.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Paths such as /e/demo load the app, which then shows the right page.
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    // Only these reach the server; files are served without running it.
+    "run_worker_first": ["/api/*"]
+  },
+  // The clients' websites. Its tables are in migrations/.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sde-ar",
+      // An identifier, not a password: only this account can use it.
+      "database_id": "d3b1317a-3a81-4140-b730-67d1d6bcc358",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

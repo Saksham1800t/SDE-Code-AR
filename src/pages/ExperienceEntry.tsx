@@ -35,7 +35,7 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
   const [siteUrl] = useState(() => readTestSite() ?? experience.siteUrl ?? null)
   const [running, setRunning] = useState(false)
   /** Layout of a framed website. The demo shop is designed for a phone-sized window. */
-  const [siteView, setSiteView] = useState<ViewMode>('desktop')
+  const [siteView, setSiteView] = useState<ViewMode>(experience.view ?? 'desktop')
   // Held here so the Start button itself can open AR, which needs a tap.
   const surfaceRef = useRef<HTMLDivElement>(null)
   const ar = useAR(surfaceRef)
@@ -62,6 +62,7 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
       <Experience
         ar={ar}
         surfaceRef={surfaceRef}
+        watermark={experience.watermark}
         touchSite={siteUrl !== null}
         view={siteUrl ? siteView : 'mobile'}
         onToggleView={siteUrl ? toggleView : undefined}

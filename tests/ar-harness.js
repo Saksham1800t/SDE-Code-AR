@@ -3,9 +3,25 @@
 //   scripted=1  hand positions come from window.script instead of the model
 //   noar=1      pretend AR is unsupported       refuse=1  AR session request fails
 //   ua=<text>   pretend to be that browser, to see the screens for other devices
+//   api=active|paused|missing|failed   what the server says about a client link;
+//               open one with path=/e/acme
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three'
 
 const options = new URLSearchParams(location.search)
+if (options.has('api')) {
+  const answers = {
+    active: [200, { status: 'active', name: 'Acme Studio', siteUrl: 'https://sde-code-web.vercel.app/', view: 'desktop' }],
+    paused: [200, { status: 'paused', name: 'Acme Studio' }],
+    missing: [404, { error: 'not-found' }],
+    failed: [500, { error: 'unavailable' }],
+  }
+  const realFetch = window.fetch.bind(window)
+  window.fetch = (input, init) => {
+    if (!String(input).startsWith('/api/')) return realFetch(input, init)
+    const [status, body] = answers[options.get('api')] ?? answers.missing
+    return Promise.resolve(Response.json(body, { status }))
+  }
+}
 if (options.has('ua')) {
   Object.defineProperty(navigator, 'userAgent', { get: () => options.get('ua') })
   Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })

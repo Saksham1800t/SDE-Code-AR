@@ -31,6 +31,8 @@ interface ExperienceProps {
   surfaceRef: RefObject<HTMLDivElement | null>
   /** The website this experience presents. */
   children: ReactNode
+  /** The badge in the corner of the camera view. */
+  watermark: string
   /** True for a website that is used by touch, so touch scrolling must work. */
   touchSite: boolean
   view: ViewMode
@@ -44,6 +46,7 @@ export function Experience({
   ar,
   surfaceRef,
   children,
+  watermark,
   touchSite,
   view,
   onToggleView,
@@ -139,7 +142,7 @@ export function Experience({
 
       {live && (
         <>
-          <Watermark />
+          <Watermark text={watermark} />
           <button type="button" className={styles.exit} onClick={onExit}>
             Exit
           </button>
