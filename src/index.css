@@ -1,0 +1,48 @@
+:root {
+  --color-bg: #0b0d12;
+  --color-surface: #171b24;
+  --color-scrim: rgb(11 13 18 / 72%);
+  --color-border: rgb(255 255 255 / 22%);
+  --color-text: #f4f6fb;
+  --color-muted: #a8b0c0;
+  --color-accent: #5eead4;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Lock the mobile viewport: no scrolling, pull-to-refresh, selection or long-press menus. */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

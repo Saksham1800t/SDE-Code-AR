@@ -1,0 +1,13 @@
+/* Holds the mask only. It must stay rendered, so it is sized to nothing, not hidden. */
+.definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Covers the screen, so mask coordinates are screen coordinates. Input passes through. */
+.layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}

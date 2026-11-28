@@ -1,0 +1,54 @@
+.hud {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  /* Only the toggle takes input, so the website underneath stays clickable. */
+  pointer-events: none;
+}
+
+.toggle {
+  pointer-events: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-scrim);
+  color: var(--color-text);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 16px;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--color-scrim);
+  line-height: 1.35;
+}
+
+.panel dt {
+  color: var(--color-muted);
+}
+
+.panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel dd[data-status='active'] {
+  color: var(--color-accent);
+}
+
+.panel dd[data-status='error'] {
+  color: #fca5a5;
+}

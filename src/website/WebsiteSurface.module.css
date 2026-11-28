@@ -1,0 +1,166 @@
+.frame {
+  display: contents;
+}
+
+.frame[data-hidden='true'] {
+  display: none;
+}
+
+/* Sits slightly below center, clear of the debug panel. */
+.window {
+  --window-x: 0px;
+  --window-y: 0px;
+  --window-scale: 1;
+  --base-width: min(86vw, 340px);
+  --base-height: min(60dvh, 560px);
+  --handle: 1;
+  position: fixed;
+  top: 54%;
+  left: 50%;
+  width: calc(var(--base-width) * var(--window-scale));
+  height: calc(var(--base-height) * var(--window-scale));
+  transform: translate(-50%, -50%) translate(var(--window-x), var(--window-y));
+  /* The layer around it ignores input; the window itself does not. */
+  pointer-events: auto;
+}
+
+/* A desktop website gets a large window, as wide as the screen allows. */
+.window[data-view='desktop'] {
+  --base-width: 86vw;
+  --base-height: min(60dvh, 129vw);
+}
+
+@media (orientation: landscape) {
+  .window {
+    top: 51%;
+    --base-height: min(65dvh, 560px);
+  }
+
+  .window[data-view='desktop'] {
+    --base-width: 80vw;
+    --base-height: 65dvh;
+  }
+}
+
+/*
+ * In AR the window is an object in the room: it has a fixed pixel size, and an inline
+ * matrix3d places it, measured from the viewport corner.
+ */
+.window[data-world='true'] {
+  width: var(--base-width);
+  height: var(--base-height);
+}
+
+.window[data-world='true'][data-view='desktop'] {
+  --base-width: 960px;
+  --base-height: 600px;
+  --handle: 1.7;
+}
+
+.window[data-world='true'][data-view='mobile'] {
+  --base-width: 340px;
+  --base-height: 560px;
+}
+
+.window[data-anchored='true'] {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+}
+
+.viewToggle {
+  position: absolute;
+  bottom: calc(100% + 10px * var(--handle));
+  left: 50%;
+  min-height: calc(36px * var(--handle));
+  padding: 0 calc(16px * var(--handle));
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--color-scrim);
+  font-size: calc(13px * var(--handle));
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* A large hit area around a slim visible bar: pointing in mid-air is imprecise. */
+.bar {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  width: calc(180px * var(--handle));
+  height: calc(44px * var(--handle));
+  cursor: grab;
+  touch-action: none;
+  transform: translateX(-50%);
+}
+
+.bar::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  height: calc(9px * var(--handle));
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  content: '';
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 120ms,
+    width 120ms;
+}
+
+/* The corner arc, hugging the window's bottom-right corner from outside. */
+.corner {
+  position: absolute;
+  right: calc(-20px * var(--handle));
+  bottom: calc(-20px * var(--handle));
+  width: calc(54px * var(--handle));
+  height: calc(54px * var(--handle));
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.corner::after {
+  position: absolute;
+  right: calc(10px * var(--handle));
+  bottom: calc(10px * var(--handle));
+  width: calc(30px * var(--handle));
+  height: calc(30px * var(--handle));
+  border: solid rgb(255 255 255 / 92%);
+  border-width: 0 calc(7px * var(--handle)) calc(7px * var(--handle)) 0;
+  border-bottom-right-radius: calc(26px * var(--handle));
+  content: '';
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 45%));
+}
+
+/* Highlighted under the hand pointer, or while held. */
+.bar[data-ar-hover='true']::after,
+.bar[data-held]::after,
+.bar:active::after {
+  width: 84%;
+  background: var(--color-accent);
+}
+
+.corner[data-ar-hover='true']::after,
+.corner[data-held]::after,
+.corner:active::after {
+  border-color: var(--color-accent);
+}
+
+.viewToggle[data-ar-hover='true'] {
+  border-color: var(--color-accent);
+}

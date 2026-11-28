@@ -1,0 +1,84 @@
+/* A zero-size anchor at the pointer position; the ring and dot center on it. */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 110;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  /* Never block hit-testing of whatever is under the cursor. */
+  pointer-events: none;
+  transition-property: transform;
+  transition-timing-function: linear;
+  will-change: transform;
+}
+
+.cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.ring,
+.dot {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* The dark outline keeps the white ring visible over bright scenes. */
+.ring {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1.5px rgb(0 0 0 / 55%),
+    inset 0 0 0 1.5px rgb(0 0 0 / 55%);
+  transition:
+    transform 110ms ease-out,
+    border-color 110ms,
+    height 110ms,
+    border-radius 110ms;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 55%);
+  transition: transform 110ms ease-out;
+}
+
+.cursor[data-mode='pinch'] .ring {
+  border-color: var(--color-accent);
+  transform: translate(-50%, -50%) scale(0.6);
+}
+
+.cursor[data-mode='pinch'] .dot {
+  transform: translate(-50%, -50%) scale(1.6);
+}
+
+.cursor[data-mode='scroll'] .ring {
+  height: 60px;
+  border-color: var(--color-accent);
+  border-radius: 18px;
+}
+
+/* Up and down arrows inside the stretched ring. */
+.cursor[data-mode='scroll'] .ring::before,
+.cursor[data-mode='scroll'] .ring::after {
+  position: absolute;
+  left: 50%;
+  border: 6px solid transparent;
+  content: '';
+  transform: translateX(-50%);
+}
+
+.cursor[data-mode='scroll'] .ring::before {
+  top: 0;
+  border-bottom-color: #fff;
+}
+
+.cursor[data-mode='scroll'] .ring::after {
+  bottom: 0;
+  border-top-color: #fff;
+}

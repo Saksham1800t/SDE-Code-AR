@@ -1,0 +1,199 @@
+.shop {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: #101522;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 8px;
+}
+
+.brand {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.cart {
+  color: #55607a;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.categories {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px 10px;
+  border-bottom: 1px solid #dde2ee;
+}
+
+.feed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.card {
+  flex-shrink: 0;
+  padding: 8px;
+  border: 2px solid #dde2ee;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.card[data-selected='true'] {
+  border-color: #6366f1;
+}
+
+/* Targets are large because pointing in mid-air is less precise than touch. */
+.pill,
+.summary,
+.step,
+.buy {
+  border: 3px solid transparent;
+  font-weight: 700;
+  transition:
+    transform 120ms,
+    background-color 120ms,
+    border-color 120ms;
+}
+
+.pill {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 999px;
+  background: #e6e9f2;
+  color: #101522;
+  font-size: 14px;
+}
+
+.pill[aria-pressed='true'] {
+  background: #101522;
+  color: #fff;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ccfbf1, #e0e7ff);
+  font-size: 24px;
+}
+
+.name {
+  flex: 1;
+  font-size: 16px;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 4px;
+}
+
+.tagline {
+  margin: 0;
+  color: #55607a;
+  font-size: 13px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #e6e9f2;
+  color: #101522;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.quantity {
+  min-width: 2ch;
+  font-size: 20px;
+  text-align: center;
+}
+
+.buy {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 6px;
+  border-radius: 14px;
+  background: #101522;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.buy[aria-pressed='true'] {
+  background: #15803d;
+}
+
+/* Set by the hand pointer; the page itself never sets it. */
+.pill[data-ar-hover='true'],
+.summary[data-ar-hover='true'],
+.step[data-ar-hover='true'],
+.buy[data-ar-hover='true'] {
+  border-color: #14b8a6;
+  transform: scale(1.04);
+}
+
+.pill[data-ar-hover='true'],
+.summary[data-ar-hover='true'],
+.step[data-ar-hover='true'] {
+  background: #ccfbf1;
+  color: #101522;
+}
+
+.buy[data-ar-hover='true'] {
+  background: #0f766e;
+}
+
+.buy[aria-pressed='true'][data-ar-hover='true'] {
+  background: #166534;
+}

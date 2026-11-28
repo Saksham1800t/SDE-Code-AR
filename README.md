@@ -1,0 +1,325 @@
+# AR Web (MVP)
+
+A website that floats in front of your phone's rear camera, controlled with your
+bare hand. Web only, no backend, for **Android + Google Chrome**.
+
+QR code → `/e/demo` → camera → floating shop → point, pinch and scroll → anchored
+to a real surface with WebXR where supported.
+
+## Quick start
+
+Needs Node.js 20.19+ or 22.12+.
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+On a computer, open `http://localhost:5173/e/demo?bypassDeviceCheck=1&debug=1`.
+
+`npm install` copies the MediaPipe runtime into `public/models/wasm`. The hand model
+`public/models/hand_landmarker.task` (7.8 MB) is from
+[Google's model storage](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task).
+The npm cache stays in the project (`.npmrc`).
+
+| Command             | Purpose                                            |
+| ------------------- | -------------------------------------------------- |
+| `npm run dev`       | Development server on localhost                    |
+| `npm run dev:phone` | HTTPS development server on the local network      |
+| `npm run build`     | Type-check and production build into `dist/`       |
+| `npm run preview`   | Serve the build on port `8080`                     |
+| `npm run tunnel`    | Build and share over a public HTTPS link           |
+| `npm run lint`      | Lint                                               |
+| `npm test`          | Run the logic checks                               |
+
+## Tests
+
+`npm test` runs every `tests/*-check.mjs`. They cover gestures, the pointer, window
+moving and resizing, AR placement math, the hand model's pose, addresses and the
+messages sent to other websites.
+
+To try the app in a desktop browser with a simulated hand and AR session, run
+`npm run dev` and open
+`http://localhost:5173/tests/ar-test.html?bypassDeviceCheck=1&scripted=1` (add
+`&noar=1` for the screen view). Set the hand from the console through `window.script`.
+`node tests/other-site.mjs` serves a second website for trying outside sites. The
+simulation cannot show faults in Chrome's own AR, so check those on a phone.
+
+## Addresses
+
+| Address       | Shows                                    |
+| ------------- | ---------------------------------------- |
+| `/`           | Forwards to `/e/demo`                    |
+| `/e/demo`     | The AR Shop Demo experience              |
+| `/demo-site`  | The demo website as an ordinary page     |
+| anything else | "Experience not found"                   |
+
+`/e/demo?site=https://…` opens another website; see [Opening other websites](#opening-other-websites).
+
+| Query flag             | Effect                                          |
+| ---------------------- | ----------------------------------------------- |
+| `?debug=1`             | Opens the debug panel and draws the hand skeleton |
+| `?qr=1`                | Shows a QR code for the experience              |
+| `?bypassDeviceCheck=1` | Skips the Android + Chrome check                |
+
+Experiences are listed in [`src/config/experiences.ts`](src/config/experiences.ts).
+
+## Opening other websites
+
+On the start screen, enter an address under **Or open any website** and tap
+**Open website in AR**. The address is kept in the URL (`?site=https://…`), so the
+QR code opens the same website.
+
+Browser security limits what a web app can do with other people's sites:
+
+- **Some sites refuse to be shown** inside another page (Google, YouTube, Amazon,
+  Flipkart and GitHub did when checked on 2026-11-27; Wikipedia allowed it). The panel
+  then stays blank or says "refused to connect", and the app cannot detect or bypass this.
+- **Hand gestures cannot control the page itself,** unless the site includes the
+  [hand control script](#hand-controls-on-your-own-website). Chrome also blocks touch on
+  other websites during AR; touch works in the screen view. The
+  [window handles](#the-website-window) work by hand on every website.
+- Only secure (`https`) addresses are accepted. The site runs sandboxed: it cannot
+  navigate the app away, and it is not given the camera.
+
+Other websites open in **desktop view**: a large window in which the site is laid out
+1280 pixels wide (`DESKTOP_PAGE_WIDTH_PX`) and scaled to fit, so text is small until
+the window is enlarged or brought closer. Hold the phone sideways, before placing it in
+AR. The button above the window switches to **mobile view** and back without reloading.
+Sites that pick their layout by device rather than width may still show the mobile one.
+
+### Hand controls on your own website
+
+A website you control can be pointed at, clicked and scrolled by hand, in AR too.
+
+1. Copy [`public/ar-bridge.js`](public/ar-bridge.js) into the website, so that it is
+   served as `/ar-bridge.js`.
+2. Add it to every page, naming the address the app runs at:
+
+   ```html
+   <script src="/ar-bridge.js" data-app-origin="https://your-ar-app.example"></script>
+   ```
+
+   In Astro, add `is:inline` to the tag. For testing over USB the address is
+   `http://localhost:8080`; **replace it** afterwards, because any page served at that
+   address on a visitor's device could control the website.
+3. Publish the website and open it in the app. "Hand controls on" appears under it.
+
+The script only obeys the page that is showing it, and only from a listed address. It
+cannot type or open the keyboard, open other websites in new tabs, start downloads, or
+reach inside frames within the page. Sign-in may not work inside any frame.
+
+## Test on an Android phone
+
+The camera and AR only work over **HTTPS** or on `localhost`.
+
+### Public link (Cloudflare quick tunnel)
+
+```powershell
+npm run tunnel
+```
+
+Open the printed `?qr=1` link on the computer and scan the code with the phone. No
+account is needed. Anyone with the link can open the app until you press Ctrl+C. The
+free service has no uptime guarantee; the script retries with growing pauses.
+
+It needs `.tools/cloudflared.exe` (or `cloudflared` on `PATH`):
+
+```powershell
+New-Item -ItemType Directory -Force .tools; curl.exe -fL -o .tools\cloudflared.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+```
+
+To run the two steps yourself: `npm run preview`, then
+`cloudflared tunnel --url http://localhost:8080`.
+
+### USB cable
+
+Turn on **USB debugging** on the phone, run `npm run build` and `npm run preview`, then
+forward the port with either:
+
+- **adb** ([platform tools](https://developer.android.com/tools/releases/platform-tools)):
+  `adb reverse tcp:8080 tcp:8080`, repeated after reconnecting; or
+- **desktop Chrome**: `chrome://inspect/#devices` → **Port forwarding** → `8080` to
+  `localhost:8080`.
+
+Open `http://localhost:8080/e/demo` on the phone.
+
+### Same Wi-Fi
+
+Run `npm run dev:phone`, open the printed **Network** address plus `/e/demo` on the
+phone, and accept the certificate warning (**Advanced → Proceed**). Allow Node.js
+through Windows Firewall if the page does not load.
+
+### Hosting it
+
+`npm run build` produces static files. Serve `dist/` over HTTPS and send every unknown
+path to `index.html`, so that `yourdomain.com/e/demo` works.
+
+## Using it
+
+| Gesture                                         | Action                              |
+| ----------------------------------------------- | ----------------------------------- |
+| Raise the index finger                          | Move the cursor, highlight buttons  |
+| Touch thumb and index tips                      | Click                               |
+| Raise index and middle fingers, curl the others | Scroll: move the whole hand up/down |
+
+Scrolling works like touch: move up to see what is further down.
+
+### The website window
+
+| To…                      | Pinch…                    | Then, still pinching                   |
+| ------------------------ | ------------------------- | -------------------------------------- |
+| Move the window          | the bar below it          | move your hand                         |
+| Change its depth         | the bar below it          | push your hand away or pull it closer  |
+| Make it larger / smaller | the arc at its corner     | drag away from or toward the middle    |
+
+The bar and the arc can also be dragged by touch (touch moves and resizes; depth needs
+the hand). Depth is judged from how large your hand looks to the camera. In AR the
+window stays in the room and really moves closer or farther; on the screen view,
+closer and farther only make it larger and smaller. **Reset window** restores the
+screen view, and **Place again** puts an AR window back on a surface. Hand tracking
+updates less often than the screen draws, so a dragged window trails slightly.
+
+**Your hand in front of the website.** A frosted-glass 3D hand is drawn over your real
+one and follows its joints. `HAND_DISPLAY` chooses what is shown:
+
+| `HAND_DISPLAY` | Shows                                                                      |
+| -------------- | -------------------------------------------------------------------------- |
+| `model`        | The 3D glass hand (default)                                                |
+| `cutout`       | An opening in the website that reveals the real hand; also the fallback if the model cannot load |
+| `off`          | Neither: the website covers your hand                                      |
+
+- **Look:** `VIRTUAL_HAND_*` sets the glass and rim colours, how solid it is
+  (`..._CENTER_OPACITY`, `..._EDGE_OPACITY`), the wrist fade and the thickness. Raise
+  the centre opacity if the hand is too faint over the white website.
+- **Movement:** tracking results are old when they arrive, so the shown hand is
+  predicted forward and redrawn up to 30 times a second. It can overshoot briefly;
+  lower `OCCLUSION_PREDICTION` if it runs ahead (`0` turns prediction off). The cursor
+  is not predicted, and sits apart from your fingertip because of `CURSOR_SENSITIVITY`.
+- **Limits:** the real hand is not erased from the camera picture, so parts of it can
+  show around the model outside the website. One hand is shown.
+- **Models:** `public/models/hands/` holds the MIT-licensed "generic-hand" models from
+  `@webxr-input-profiles/assets` ([licence](public/models/hands/LICENSE.md)).
+
+**AR.** Where Chrome supports WebXR with camera access, Start opens AR: move the phone
+over a table or floor until a ring appears, then tap or pinch to stand the website
+above it. **Place again** places it anew. Otherwise, or after pressing back, the
+website floats over the camera view. The debug panel shows `WEBXR` or `FALLBACK`.
+
+## Tuning
+
+All thresholds are in [`src/config/constants.ts`](src/config/constants.ts). Use
+`?debug=1` to watch the values while adjusting.
+
+### Pinch
+
+Read `Pinch` with the fingers apart, then touching. The start threshold must be above
+the touching value and the release threshold below the relaxed pointing value.
+
+| Constant                       | Effect                                                        |
+| ------------------------------ | ------------------------------------------------------------- |
+| `PINCH_THRESHOLD_NORM`         | Raise if touching fingers do not click                        |
+| `PINCH_RELEASE_THRESHOLD_NORM` | Keep above the start threshold; the gap prevents flicker      |
+| `PINCH_DEBOUNCE_MS`            | Shortest time between two clicks                              |
+| `PINCH_DEPTH_WEIGHT`           | `0` ignores depth; raise if fingers that only overlap click   |
+| `PINCH_AIM_WINDOW_MS`          | How far back to find where the cursor was before pinching     |
+| `PINCH_HOLD_AFTER_MS`          | When a pinch is reported as `PINCH_HOLD`                      |
+
+### Cursor
+
+| Constant             | Effect                                                               |
+| -------------------- | -------------------------------------------------------------------- |
+| `CURSOR_SENSITIVITY` | Higher reaches corners with less movement; `1` sits on the fingertip |
+| `CURSOR_DEADZONE_PX` | Higher holds steadier but trails the finger more                     |
+| `CURSOR_GLIDE_MS`    | Animation between updates; higher is smoother but lags               |
+| `HAND_LOST_GRACE_MS` | How long cursor and gesture survive when the hand drops out          |
+
+### Scrolling
+
+| Constant                | Effect                                                       |
+| ----------------------- | ------------------------------------------------------------ |
+| `SCROLL_SENSITIVITY`    | Higher scrolls further for the same movement                 |
+| `SCROLL_DEADZONE_PX`    | Higher ignores more hand shake                               |
+| `SCROLL_SMOOTHING_MS`   | Higher is smoother but trails the hand; `0` jumps            |
+| `TWO_FINGER_ENGAGE_MS`  | How long the pose is held before scrolling starts            |
+| `TWO_FINGER_RELEASE_MS` | How long the pose may flicker before scrolling ends          |
+| `FINGER_EXTENDED_RATIO` | Lower if raised fingers are not detected; higher if too easy |
+
+### AR placement
+
+| Constant                            | Effect                                          |
+| ----------------------------------- | ----------------------------------------------- |
+| `AR_SURFACE_SCREEN_WIDTH_FRACTION`  | Share of screen width the placed website fills  |
+| `AR_SURFACE_SCREEN_HEIGHT_FRACTION` | The same limit for height                       |
+| `AR_SURFACE_MIN_WIDTH_M` / `MAX`    | Physical size limits in meters                  |
+| `AR_SURFACE_GAP_M`                  | Space between the real surface and the website  |
+| `AR_SURFACE_MAX_TILT_DEG`           | How far the website leans back                  |
+| `AR_AIM_SLOPE`                      | How far below screen center the ring aims       |
+
+### Website window
+
+| Constant                       | Effect                                                      |
+| ------------------------------ | ----------------------------------------------------------- |
+| `DESKTOP_PAGE_WIDTH_PX`        | Page width given to a site in desktop view                  |
+| `WINDOW_DEPTH_SENSITIVITY`     | Higher moves the window further for the same hand movement  |
+| `WINDOW_DEPTH_DEADZONE`        | Raise if moving the window also changes its depth           |
+| `WINDOW_DEPTH_SMOOTHING`       | Lower is steadier but slower to follow                      |
+| `WINDOW_MIN_SIZE` / `MAX_SIZE` | Resize limits on the screen view                            |
+| `AR_DESKTOP_*`                 | Size of a desktop window when placed in AR                  |
+| `AR_WINDOW_*`                  | How small, large, near and far an AR window can be made     |
+
+## Performance
+
+Aim: `FPS` of 30 or more in the debug panel. Hand tracking runs in a worker, cursor
+and AR movement bypass React, and tracking slows down when no hand is visible.
+
+If the phone is slow or gets hot, try these in order:
+
+| Constant                   | Effect                                                   |
+| -------------------------- | -------------------------------------------------------- |
+| `HAND_TRACKING_TARGET_FPS` | Tracking rate cap while a hand is visible                |
+| `HAND_INPUT_MAX_SIDE`      | Smaller tracking images: faster, less precise            |
+| `HAND_IDLE_TRACKING_FPS`   | Rate with no hand (after `HAND_IDLE_AFTER_MS`)           |
+| `CAMERA_CONSTRAINTS`       | Camera resolution and frame rate for the screen view     |
+| `AR_FRAMEBUFFER_SCALE`     | Resolution of the AR drawing layer                       |
+
+Other tracking settings: `HAND_SMOOTHING_ALPHA` (lower is steadier but lags),
+`HAND_MIN_*_CONFIDENCE`, and `HAND_TRACKING_DELEGATES` (GPU first, then CPU). Close
+the debug panel when judging smoothness: it also costs a little.
+
+## How it fits together
+
+| Folder             | Responsibility                                               |
+| ------------------ | ------------------------------------------------------------ |
+| `src/components`   | Camera video, cursor, debug panel and screens                |
+| `src/hand`         | MediaPipe (worker), smoothing, gesture recognition           |
+| `src/interaction`  | Cursor, pinch-to-click, two-finger scroll, window dragging   |
+| `src/ar`           | Coordinate mapping, WebXR anchoring, screen overlay fallback |
+| `src/website`      | The demo shop and the surface that presents it               |
+| `src/pages`        | Routes and the experience that wires everything together     |
+
+Hand tracking never touches the website: it publishes landmarks, which become pointer
+states, which the click and scroll controllers apply through ordinary DOM events. Those
+events cannot reach inside another origin's frame, so for other websites the pointer is
+sent as messages, which only a website with the script acts on.
+
+## Privacy
+
+Camera images are processed on the phone and not uploaded. MediaPipe tries to send
+usage metrics to Google; the app blocks this in
+[`handWorker.ts`](src/hand/handWorker.ts) and with the `connect-src 'self'` policy in
+[`index.html`](index.html). A "blocked" console message about once a minute is expected.
+
+## Troubleshooting
+
+| Problem                        | Try                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| "A secure connection…"         | Use `https://`, or `localhost` with port forwarding                       |
+| Camera blocked                 | Chrome address bar → Permissions → Camera → Allow, then reload            |
+| No AR, only the screen view    | Update Chrome and **Google Play Services for AR**                         |
+| No ring appears in AR          | Use a well-lit, textured surface and move the phone slowly                |
+| Tracking drops out             | Add light and keep the whole hand in view                                 |
+| Pinch or scroll not recognised | Check `Gesture` and `Pinch` in the debug panel, then tune                 |

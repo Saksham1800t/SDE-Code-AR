@@ -1,0 +1,103 @@
+.site {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: #101522;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 14px;
+  border-bottom: 1px solid #dde2ee;
+}
+
+.host {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab {
+  flex-shrink: 0;
+  padding: 6px 0;
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Desktop view overrides the size and scales it from this corner. */
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* Invisible points that mark where the frame's corners are drawn. */
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.marker[data-corner='top-left'] {
+  top: 0;
+  left: 0;
+}
+
+.marker[data-corner='top-right'] {
+  top: 0;
+  left: 100%;
+}
+
+.marker[data-corner='bottom-right'] {
+  top: 100%;
+  left: 100%;
+}
+
+.marker[data-corner='bottom-left'] {
+  top: 100%;
+  left: 0;
+}
+
+/* The window is marked while the website answers the hand controls. */
+.handNote,
+[data-hands] .touchNote {
+  display: none;
+}
+
+[data-hands] .handNote {
+  display: inline;
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  overflow: hidden;
+  padding: 3px 12px;
+  border-top: 1px solid #dde2ee;
+  color: #55607a;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,8 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: #f4f5f9;
+}
