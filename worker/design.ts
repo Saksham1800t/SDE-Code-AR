@@ -17,25 +17,34 @@ import {
 import type { Database } from './database'
 import { reply } from './reply'
 
+/** Where each kind of picture is kept. */
+const tableOf = (kind: ImageKind) => (kind === 'share' ? 'share_images' : 'client_images')
+
 /** Columns that, beside the client's own, say how its pages look. */
-export const DESIGN_COLUMNS = `design,
-  (SELECT version FROM client_images AS i WHERE i.code = clients.code AND i.kind = 'logo') AS logo,
-  (SELECT version FROM client_images AS i WHERE i.code = clients.code AND i.kind = 'picture') AS picture`
+export const DESIGN_COLUMNS = [
+  'design',
+  ...IMAGE_KINDS.map(
+    (kind) =>
+      `(SELECT version FROM ${tableOf(kind)} AS i
+        WHERE i.code = clients.code AND i.kind = '${kind}') AS ${kind}`,
+  ),
+].join(', ')
 
 export interface DesignRow {
   design: string
   logo: string | null
   picture: string | null
+  share: string | null
 }
 
-export function toDesign({ design, logo, picture }: DesignRow): { design: Design; images: ImageVersions } {
+export function toDesign({ design, ...versions }: DesignRow): { design: Design; images: ImageVersions } {
   let stored: unknown = null
   try {
     stored = JSON.parse(design)
   } catch {
     // A broken entry shows the usual look.
   }
-  return { design: readDesign(stored), images: readImageVersions({ logo, picture }) }
+  return { design: readDesign(stored), images: readImageVersions(versions) }
 }
 
 interface NewImage {
@@ -58,8 +67,13 @@ function readImage(value: unknown, kind: ImageKind): NewImage | null {
   }
   if (data.length > IMAGE_LIMITS[kind].bytes) return null
   const type = imageType(data)
+  // Not every chat app shows other kinds.
+  if (kind === 'share' && type !== 'image/jpeg') return null
   return type === match[1] ? { type, data } : null
 }
+
+export const forgetImage = (db: Database, code: string, kind: ImageKind) =>
+  db.prepare(`DELETE FROM ${tableOf(kind)} WHERE code = ?1 AND kind = ?2`).bind(code, kind)
 
 /**
  * Saves a design. In `images`, a `data:` address replaces a picture, `null` removes it,
@@ -82,19 +96,20 @@ export async function saveDesign(
   for (const kind of IMAGE_KINDS) {
     if (!(kind in images)) continue
     if (images[kind] === null) {
-      changes.push(db.prepare('DELETE FROM client_images WHERE code = ?1 AND kind = ?2').bind(code, kind))
+      changes.push(forgetImage(db, code, kind))
       continue
     }
     const image = readImage(images[kind], kind)
     if (!image) {
       const limit = Math.round(IMAGE_LIMITS[kind].bytes / 1000)
-      return reply({ problems: { [kind]: `Use a PNG, JPEG or WebP picture under ${limit} kB` } }, 400)
+      const use = kind === 'share' ? 'a JPEG' : 'a PNG, JPEG or WebP'
+      return reply({ problems: { [kind]: `Use ${use} picture under ${limit} kB` } }, 400)
     }
     const version = crypto.randomUUID().replace(/-/g, '').slice(0, 16)
     changes.push(
       db
         .prepare(
-          `INSERT OR REPLACE INTO client_images (code, kind, type, data, version)
+          `INSERT OR REPLACE INTO ${tableOf(kind)} (code, kind, type, data, version)
            VALUES (?1, ?2, ?3, ?4, ?5)`,
         )
         .bind(code, kind, image.type, image.data, version),
@@ -112,7 +127,7 @@ export async function serveImage(
   version: string | null,
 ): Promise<Response | null> {
   const row = await db
-    .prepare('SELECT type, data, version FROM client_images WHERE code = ?1 AND kind = ?2')
+    .prepare(`SELECT type, data, version FROM ${tableOf(kind)} WHERE code = ?1 AND kind = ?2`)
     .bind(code, kind)
     .first<{ type: string; data: number[] | ArrayBuffer | Uint8Array; version: string }>()
   if (!row) return null

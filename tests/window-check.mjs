@@ -6,7 +6,7 @@ import { PerspectiveCamera, Vector3 } from 'three'
 const load = async (path) => (await runnerImport(path)).module
 const { WindowDragController } = await load('/src/interaction/WindowDragController.ts')
 const { OverlayProvider } = await load('/src/ar/OverlayProvider.ts')
-const { adjustSurface, placeAbove, surfaceTransform } = await load('/src/ar/surfaceMath.ts')
+const { adjustSurface, placeAbove, scaledFit, STANDARD_FIT, surfaceTransform } = await load('/src/ar/surfaceMath.ts')
 const C = await load('/src/config/constants.ts')
 
 let passed = 0
@@ -146,6 +146,26 @@ const onScreen = (p) => {
   const close = adjustSurface(start, viewer, { moveX: 0, moveY: 0, size: 0.0001, distance: 0.0001 })
   check('AR: minimum width and distance', close.widthM === C.AR_WINDOW_MIN_WIDTH_M && centerOf(close).distanceTo(camera.position) >= C.AR_WINDOW_MIN_DISTANCE_M - 1e-9)
   check('AR: the moved window can still be drawn', surfaceTransform(moved, camera.projectionMatrix, camera.matrixWorldInverse, size, viewport) !== null)
+}
+
+// A client may start the window smaller or larger.
+{
+  const { overlay, last } = screen()
+  overlay.setStartSize(C.WINDOW_START_SIZES.small)
+  overlay.resetPlacement()
+  check('a small window starts small', near(last().scale, 0.75) && last().x === 0, last().scale)
+  overlay.beginAdjust(box)
+  overlay.adjust({ moveX: 0, moveY: 0, size: 2, distance: 1 })
+  overlay.endAdjust()
+  check('and can still be resized', near(last().scale, 1.5), last().scale)
+  overlay.resetPlacement()
+  check('and goes back to its own start', near(last().scale, 0.75))
+  const floor = new Vector3(0, -0.4, -0.9)
+  const eye = new Vector3(0, 0.3, 0)
+  const lens = new PerspectiveCamera(65, 0.46, 0.01, 20).projectionMatrix
+  const at = (share) => placeAbove(floor, eye, lens, { width: 340, height: 560 }, scaledFit(STANDARD_FIT, share)).widthM
+  check('in AR a large window is placed larger', near(at(C.WINDOW_START_SIZES.large) / at(1), C.WINDOW_START_SIZES.large, 0.03), at(C.WINDOW_START_SIZES.large) / at(1))
+  check('and a small one smaller', at(C.WINDOW_START_SIZES.small) < at(1) * 0.85, at(0.75) / at(1))
 }
 
 console.log(`${passed}/${passed + failed} passed`)

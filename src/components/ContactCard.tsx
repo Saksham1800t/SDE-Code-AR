@@ -1,4 +1,4 @@
-import type { ExperienceDefinition } from '../config/experiences'
+import type { ClientLook } from './pageLook'
 import { opensBeside, pageContact } from './pageWords'
 import styles from './Screen.module.css'
 
@@ -6,7 +6,7 @@ import styles from './Screen.module.css'
  * Sits at the bottom. Unless a client has changed or hidden it, it offers to set this
  * up for a visitor's own website.
  */
-export function ContactCard({ experience }: { experience?: ExperienceDefinition }) {
+export function ContactCard({ experience }: { experience?: Pick<ClientLook, 'title' | 'design'> }) {
   const contact = pageContact(experience)
   if (!contact) return null
   return (

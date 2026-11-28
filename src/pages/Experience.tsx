@@ -7,11 +7,13 @@ import { DebugHUD } from '../components/DebugHUD'
 import { HandCursor } from '../components/HandCursor'
 import { HandLandmarksOverlay } from '../components/HandLandmarksOverlay'
 import { HandOcclusion } from '../components/HandOcclusion'
+import { arLook, type ClientLook } from '../components/pageLook'
 import { PermissionScreen } from '../components/PermissionScreen'
 import screenStyles from '../components/Screen.module.css'
 import { VirtualHand } from '../components/VirtualHand'
 import { Watermark } from '../components/Watermark'
-import { HAND_DISPLAY, QUERY_FLAG_DEBUG } from '../config/constants'
+import { QUERY_FLAG_DEBUG } from '../config/constants'
+import type { ExperienceDefinition } from '../config/experiences'
 import { videoFrameSource, type FrameSource } from '../hand/frameSource'
 import type { HandFrame } from '../hand/landmarks'
 import { useHandTracking } from '../hand/useHandTracking'
@@ -31,8 +33,8 @@ interface ExperienceProps {
   surfaceRef: RefObject<HTMLDivElement | null>
   /** The website this experience presents. */
   children: ReactNode
-  /** The badge in the corner of the camera view. */
-  watermark: string
+  /** Whose experience it is: its badge, and how its AR view is set up. */
+  experience: ClientLook & Pick<ExperienceDefinition, 'watermark' | 'ours'>
   /** True for a website that is used by touch, so touch scrolling must work. */
   touchSite: boolean
   view: ViewMode
@@ -46,7 +48,7 @@ export function Experience({
   ar,
   surfaceRef,
   children,
-  watermark,
+  experience,
   touchSite,
   view,
   onToggleView,
@@ -67,7 +69,8 @@ export function Experience({
   const cameraActive = onScreen && camera.status === 'active'
   const live = inAR || cameraActive
   const renderFrames = inAR ? provider.renderedFrames : null
-  const [handDisplay, setHandDisplay] = useState(HAND_DISPLAY)
+  const look = arLook(experience)
+  const [handDisplay, setHandDisplay] = useState(look.hand)
   const showCutout = useCallback(() => setHandDisplay('cutout'), [])
 
   useEffect(() => {
@@ -87,8 +90,9 @@ export function Experience({
   // On screen, a new session or view starts with the window in its default place.
   // Runs after the surface has subscribed to the provider's layouts.
   useEffect(() => {
+    provider.setStartSize(look.windowSize)
     if (onScreen) provider.resetPlacement()
-  }, [onScreen, provider, view])
+  }, [onScreen, provider, view, look.windowSize])
 
   const retry = () => {
     setCamera({ status: 'starting' })
@@ -101,7 +105,13 @@ export function Experience({
   }
 
   return (
-    <div ref={stageRef} className={styles.stage} data-ar={inAR} data-touch={touchSite}>
+    <div
+      ref={stageRef}
+      className={styles.stage}
+      style={look.stage}
+      data-ar={inAR}
+      data-touch={touchSite}
+    >
       {onScreen && <CameraView key={attempt} videoRef={videoRef} onStateChange={setCamera} />}
       {inAR && placement !== 'placed' && (
         <button type="button" className={styles.placeArea} onClick={() => provider.placeSurface()}>
@@ -142,7 +152,7 @@ export function Experience({
 
       {live && (
         <>
-          <Watermark text={watermark} />
+          <Watermark experience={experience} />
           <button type="button" className={styles.exit} onClick={onExit}>
             Exit
           </button>
@@ -200,7 +210,7 @@ export function Experience({
         <PermissionScreen state={camera} onRetry={retry} onBack={onExit} />
       )}
 
-      <HandCursor pointerStates={pointerStates} />
+      <HandCursor pointerStates={pointerStates} colours={look.pointer} />
       {/* For us, not visitors: `?debug=1`. */}
       {debug && (
         <DebugHUD

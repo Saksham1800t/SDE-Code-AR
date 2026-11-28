@@ -20,7 +20,14 @@ import {
 } from '../config/constants'
 import { Channel } from '../utils/channel'
 import type { ARProvider, ARStartOptions, PlacementState, SurfaceLayout } from './ARProvider'
-import { adjustSurface, placeAbove, surfaceTransform, type Fit } from './surfaceMath'
+import {
+  adjustSurface,
+  placeAbove,
+  scaledFit,
+  STANDARD_FIT,
+  surfaceTransform,
+  type Fit,
+} from './surfaceMath'
 import type { WindowChange } from './windowChange'
 import { XRCameraFrames } from './XRCameraFrames'
 
@@ -71,6 +78,7 @@ export class WebXRProvider implements ARProvider {
   private placed: Placed | null = null
   private placeRequested = false
   private readyMs = 0
+  private startSize = 1
   private latestView: XRView | null = null
   private adjusting: { matrix: Matrix4; metersPerPixel: number } | null = null
 
@@ -144,6 +152,10 @@ export class WebXRProvider implements ARProvider {
 
   async stop(): Promise<void> {
     await this.session?.end().catch(() => {})
+  }
+
+  setStartSize(share: number): void {
+    this.startSize = share
   }
 
   placeSurface(): boolean {
@@ -242,7 +254,7 @@ export class WebXRProvider implements ARProvider {
       new Vector3().copy(view.transform.position as unknown as Vector3),
       new Matrix4().fromArray(view.projectionMatrix),
       size,
-      running.options.isLarge() ? DESKTOP_FIT : undefined,
+      scaledFit(running.options.isLarge() ? DESKTOP_FIT : STANDARD_FIT, this.startSize),
     )
     const placed: Placed = {
       matrix: surface.matrix,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ComputerScreen } from '../../../components/UnsupportedBrowser'
+import { PausedScreen } from '../../../components/PausedScreen'
+import { ComputerScreen, PhoneScreen } from '../../../components/UnsupportedBrowser'
 import { presentClient } from '../../../config/experiences'
 import type { Client } from '../../../shared/admin'
 import {
@@ -7,31 +8,59 @@ import {
   contactProblem,
   IMAGE_KINDS,
   linksProblem,
+  pausedDesign,
   readDesign,
+  UPLOAD_KINDS,
   type Design,
   type ImageKind,
 } from '../../../shared/design'
 import { saveDesign, type AdminError } from '../../../utils/adminApi'
+import { drawShareCard } from '../../../utils/shareCard'
 import { Landing } from '../../Landing'
 import admin from '../Admin.module.css'
+import { ArPanel } from './ArPanel'
+import { ArPreview } from './ArPreview'
 import { BrandPanel } from './BrandPanel'
 import { ComputerPanel } from './ComputerPanel'
+import { MorePanel } from './MorePanel'
 import { PreviewFrame } from './PreviewFrame'
+import { SharePreview } from './SharePreview'
 import styles from './Studio.module.css'
 import { TextPanel } from './TextPanel'
 
 const SCREENS = {
   phone: { label: 'Phone', width: 360, height: 740 },
   computer: { label: 'Computer', width: 1280, height: 760 },
+  ar: { label: 'AR view', width: 360, height: 740 },
+  paused: { label: 'Paused', width: 360, height: 740 },
+  iphone: { label: 'iPhone', width: 360, height: 740 },
+  link: { label: 'Shared link', width: 360, height: 480 },
 }
 type Screen = keyof typeof SCREENS
 /** The width of the rim in `Studio.module.css`, with a little air. */
 const RIM_PX = 8
 
-type Section = 'Brand' | 'Text' | 'Computer'
+type Section = 'Brand' | 'Text' | 'Computer' | 'AR' | 'More'
 
-/** The screen a section's settings show on, if only on one. */
-const SCREEN_OF: Partial<Record<Section, Screen>> = { Text: 'phone', Computer: 'computer' }
+/** The screens a section's settings show on, the usual one first. */
+const SCREENS_OF: Record<Section, Screen[]> = {
+  Brand: ['phone', 'computer'],
+  Text: ['phone'],
+  Computer: ['computer'],
+  AR: ['ar'],
+  More: ['paused', 'iphone', 'link'],
+}
+/** The screens that can be switched between. */
+const GROUPS: Screen[][] = [SCREENS_OF.Brand, SCREENS_OF.AR, SCREENS_OF.More]
+/** Settings that only one screen of their section shows. */
+const SHOWN_ON: Record<string, Screen> = {
+  pausedTitle: 'paused',
+  pausedText: 'paused',
+  otherPhoneTitle: 'iphone',
+  otherPhoneText: 'iphone',
+  shareTitle: 'link',
+  shareText: 'link',
+}
 
 /** Which section edits each part of the preview. The part's name is its field's. */
 const PARTS: Record<string, Section> = {
@@ -51,6 +80,17 @@ const PARTS: Record<string, Section> = {
   visit: 'Computer',
   qr: 'Computer',
   link: 'Computer',
+  arBadge: 'AR',
+  arWindow: 'AR',
+  arHand: 'AR',
+  arCursor: 'AR',
+  pausedTitle: 'More',
+  pausedText: 'More',
+  otherPhoneTitle: 'More',
+  otherPhoneText: 'More',
+  shareTitle: 'More',
+  shareText: 'More',
+  sharePicture: 'More',
 }
 
 const icon = (path: ReactNode) => (
@@ -59,11 +99,12 @@ const icon = (path: ReactNode) => (
   </svg>
 )
 const SECTIONS = [
-  { name: 'Brand', ready: true, icon: icon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5h.01M8 12h.01M16 12h.01" /></>) },
-  { name: 'Text', ready: true, icon: icon(<path d="M5 6h14M5 11h14M5 16h9" />) },
-  { name: 'Computer', ready: true, icon: icon(<><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></>) },
-  { name: 'AR', ready: false, icon: icon(<><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" /><path d="M4 8l8 4.5L20 8M12 12.5v8" /></>) },
-]
+  { name: 'Brand', icon: icon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5h.01M8 12h.01M16 12h.01" /></>) },
+  { name: 'Text', icon: icon(<path d="M5 6h14M5 11h14M5 16h9" />) },
+  { name: 'Computer', icon: icon(<><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></>) },
+  { name: 'AR', icon: icon(<><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" /><path d="M4 8l8 4.5L20 8M12 12.5v8" /></>) },
+  { name: 'More', icon: icon(<path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />) },
+] satisfies { name: Section; icon: ReactNode }[]
 
 /** A design without what means the usual look, its parts always in the same order. */
 function tidy(value: unknown): unknown {
@@ -156,7 +197,8 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
 
   const open = (name: Section) => {
     setSection(name)
-    setScreen((current) => SCREEN_OF[name] ?? current)
+    const screens = SCREENS_OF[name]
+    setScreen((current) => (screens.includes(current) ? current : screens[0]))
   }
   const pick = (part: string) => {
     setPicked({ part })
@@ -179,7 +221,9 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
     }
     setDesign({})
     setChanges(
-      Object.fromEntries(IMAGE_KINDS.filter((kind) => client.images[kind]).map((kind) => [kind, null])),
+      Object.fromEntries(
+        UPLOAD_KINDS.filter((kind) => client.images[kind]).map((kind) => [kind, null]),
+      ),
     )
     setMessage(null)
   }
@@ -194,7 +238,15 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
     }
     setSaving(true)
     setMessage(null)
-    const result = await saveDesign(client.code, readDesign(design), changes)
+    // The picture for shared links is drawn afresh from what is being saved.
+    const share = await drawShareCard(experience).catch((error: unknown) => {
+      console.warn('The link picture could not be drawn', error)
+      return undefined // what is there stays
+    })
+    const result = await saveDesign(client.code, readDesign(design), {
+      ...changes,
+      ...(share && { share }),
+    })
     setSaving(false)
     if (result.ok) {
       setKept((current) => {
@@ -231,7 +283,13 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
         <button type="button" className={styles.reset} onClick={reset}>
           Reset<span className={styles.long}> to default</span>
         </button>
-        <button type="button" className={admin.primary} disabled={!unsaved || saving} onClick={save}>
+        <button
+          type="button"
+          className={admin.primary}
+          // Also while there is no picture for shared links, which saving adds.
+          disabled={(!unsaved && !!client.images.share) || saving}
+          onClick={save}
+        >
           Save
         </button>
       </header>
@@ -243,24 +301,22 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
 
       <div className={styles.body}>
         <nav className={styles.rail} aria-label="Sections">
-          {SECTIONS.map(({ name, ready, icon: drawing }) => (
+          {SECTIONS.map(({ name, icon: drawing }) => (
             <button
               key={name}
               type="button"
               aria-current={name === section}
-              disabled={!ready}
-              onClick={() => open(name as Section)}
+              onClick={() => open(name)}
             >
               {drawing}
               <span>{name}</span>
-              {!ready && <small>Soon</small>}
             </button>
           ))}
         </nav>
 
         <section className={styles.canvas} aria-label="Preview">
           <div className={styles.screens} role="group" aria-label="Preview size">
-            {(Object.keys(SCREENS) as Screen[]).map((name) => (
+            {GROUPS.find((group) => group.includes(screen))!.map((name) => (
               <button
                 key={name}
                 type="button"
@@ -282,17 +338,38 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
               picked={picked?.part ?? null}
               onPick={pick}
             >
-              {screen === 'phone' ? (
+              {screen === 'phone' && (
                 <Landing experience={experience} onStart={() => {}} preview />
-              ) : (
+              )}
+              {screen === 'computer' && (
                 <ComputerScreen experience={experience} websiteUrl={client.siteUrl} />
               )}
+              {screen === 'ar' && <ArPreview experience={experience} />}
+              {screen === 'paused' && (
+                // With only what a visitor to a paused link is sent.
+                <PausedScreen look={{ ...experience, design: pausedDesign(experience.design!) }} />
+              )}
+              {screen === 'iphone' && (
+                <PhoneScreen
+                  issue="not-android"
+                  experience={experience}
+                  websiteUrl={client.siteUrl}
+                />
+              )}
+              {screen === 'link' && <SharePreview experience={experience} name={client.name} />}
             </PreviewFrame>
           </div>
           <p className={styles.hint}>Click part of the page to edit it</p>
         </section>
 
-        <aside ref={panel} className={styles.panel}>
+        <aside
+          ref={panel}
+          className={styles.panel}
+          onFocus={(event) => {
+            const part = event.target.closest<HTMLElement>('[data-field]')?.dataset.field
+            if (part && SHOWN_ON[part]) setScreen(SHOWN_ON[part])
+          }}
+        >
           <h2>{section}</h2>
           {section === 'Brand' && (
             <BrandPanel
@@ -309,6 +386,15 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
           )}
           {section === 'Computer' && (
             <ComputerPanel design={design} hasLogo={!!pictures.logo} onChange={change} />
+          )}
+          {section === 'AR' && <ArPanel design={design} onChange={change} />}
+          {section === 'More' && (
+            <MorePanel
+              design={design}
+              name={experience.title}
+              hasPicture={!!client.images.share}
+              onChange={change}
+            />
           )}
         </aside>
       </div>

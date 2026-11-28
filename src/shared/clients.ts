@@ -27,23 +27,18 @@ export type ClientReply =
       design: Design
       images: ImageVersions
     }
-  | { status: 'paused'; name: string }
+  /** With only as much of the design as the paused page shows. */
+  | { status: 'paused'; name: string; design: Design; images: ImageVersions }
 
 /** Checks a reply that came over the network, returning null if it makes no sense. */
 export function readClientReply(value: unknown): ClientReply | null {
   if (typeof value !== 'object' || value === null) return null
   const { status, name, siteUrl, view } = value as Record<string, unknown>
   if (typeof name !== 'string' || !name) return null
-  if (status === 'paused') return { status, name }
+  const { design, images } = value as Record<string, unknown>
+  const look = { design: readDesign(design), images: readImageVersions(images) }
+  if (status === 'paused') return { status, name, ...look }
   if (status !== 'active' || typeof siteUrl !== 'string') return null
   if (view !== 'desktop' && view !== 'mobile') return null
-  const { design, images } = value as Record<string, unknown>
-  return {
-    status,
-    name,
-    siteUrl,
-    view,
-    design: readDesign(design),
-    images: readImageVersions(images),
-  }
+  return { status, name, siteUrl, view, ...look }
 }

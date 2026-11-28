@@ -20,6 +20,14 @@ export const COMPUTER_HEADING = ['Open it on your', 'Android phone'] as const
 export const COMPUTER_TEXT = 'Scan the code with your camera, then open it in Chrome.'
 export const VISIT_BUTTON = 'Visit website'
 
+/** A paused link's usual words. */
+export const PAUSED_TITLE = 'This link is paused'
+export const pausedMessage = (name: string) => `The AR view of ${name} is not available right now.`
+
+/** The usual words for a phone that cannot run AR, such as an iPhone. */
+export const OTHER_PHONE_TITLE = 'AR needs an Android phone'
+export const OTHER_PHONE_TEXT = 'On this phone you can still visit the website.'
+
 /** The card's usual words, which depend on who it reaches. */
 export const contactText = (name: string, reachesClient: boolean) =>
   reachesClient ? `Get in touch with ${name}` : 'Want your website to work like this?'

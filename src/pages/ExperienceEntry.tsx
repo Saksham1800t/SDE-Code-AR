@@ -56,7 +56,7 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
       <Experience
         ar={ar}
         surfaceRef={surfaceRef}
-        watermark={experience.watermark}
+        experience={experience}
         touchSite={siteUrl !== null}
         view={siteUrl ? siteView : 'mobile'}
         onToggleView={siteUrl ? toggleView : undefined}

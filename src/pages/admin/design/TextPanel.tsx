@@ -237,11 +237,11 @@ export function TextPanel({ design, name, onChange }: TextPanelProps) {
           />
           Show “Powered by SDE View”
         </label>
-        <small>The badge in the AR view stays for now.</small>
+        <small>Covers their pages and the credit in the AR view.</small>
       </fieldset>
       <p className={styles.note}>
-        These are for the phone pages. The computer screen has its own settings; only its contact
-        button follows these.
+        These are for the phone pages. The computer screen has its own settings. The contact card
+        also shows on it as a button, and on the paused page.
       </p>
     </>
   )

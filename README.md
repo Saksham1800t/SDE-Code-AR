@@ -81,6 +81,9 @@ Our own experiences are listed in
 **Other devices.** A computer gets a QR code that continues on a phone. An iPhone or
 another unsupported browser gets a button to visit the website.
 
+**Shared links.** For `/e/<code>` the server puts the client's name, line and picture into
+the page, which is what chat apps show; they do not run the app's scripts.
+
 ## Client links
 
 `/e/<code>` opens a client's website under the client's name, with a **Powered by
@@ -113,9 +116,10 @@ download as PNG or SVG) and lets you:
 
 ### Page design
 
-The editor shows the client's phone start screen and computer screen, drawn by the
-same components visitors get. Clicking part of a preview opens its setting. Nothing
-changes for visitors until **Save**.
+The editor shows the client's phone and computer screens, their paused and iPhone pages
+and shared link, drawn by the same components visitors get, and a drawing of the AR view.
+Clicking part of a preview opens its setting. Nothing changes for visitors until
+**Save**.
 
 | Setting    | Choices                                                                 |
 | ---------- | ----------------------------------------------------------------------- |
@@ -134,6 +138,13 @@ changes for visitors until **Save**.
 | Computer   | Its heading and instruction; reword or hide **Visit website**           |
 | QR code    | Black, the brand colour or another; optionally the logo in the middle   |
 | Link       | Show or hide the address under the code                                 |
+| AR badge   | Ours, or the client's logo and name; theirs also colours the AR buttons |
+| AR window  | Starts small, medium or large; visitors can still resize it             |
+| Hand       | A glass hand, the visitor's own showing through, or only the pointer    |
+| Pointer    | The usual colour, the brand colour or another                           |
+| Paused     | The heading and message of a paused link                                |
+| iPhone     | The heading and message for phones without AR                           |
+| Sharing    | The title and line shown when the link is sent in a chat                |
 
 The welcome message, buttons and gestures are on the phone pages. The computer screen has
 its own words, and its contact button follows the contact card. Extra buttons take a phone
@@ -145,14 +156,23 @@ code with a logo carries more error correction, so it has finer squares. Scan a 
 code with a phone before printing it. A printed code keeps working if the design changes
 later, because only its look changes.
 
+Turning the badge off removes "Powered by SDE View" from the client's pages, the AR view
+and the shared link. A paused link shows the client's logo, colours, message and contact
+card, and is sent nothing else, so the website stays private.
+
+The picture for a shared link is drawn from the name, logo, colour and font when the
+design is saved, so a client designed before this existed gets one at the next save; until
+then the app's own picture is used. Renaming a client without a display name removes it
+until the next save. Chat apps keep previews for a while.
+
 The browser tab takes the name and logo. The design is stored in the database
 (`clients.design` and `client_images`, added by
-[`0003_design.sql`](migrations/0003_design.sql)); a client without one has the usual
-look. Only these settings can be stored: no markup, styles or scripts. Pictures are
-redrawn in the browser before upload and checked by their contents on the server, and
-anyone who knows a client's link can fetch them and read the design, including any
-numbers and addresses in it. The AR view, its badge, the paused page and the iPhone
-message cannot be changed yet.
+[`0003_design.sql`](migrations/0003_design.sql), and `share_images`, added by
+[`0004_share.sql`](migrations/0004_share.sql)); a client without one has the usual look.
+Only these settings can be stored: no markup, styles or scripts. Pictures are redrawn in
+the browser before upload and checked by their contents on the server, and anyone who
+knows a client's link can fetch them and read the design, including any numbers and
+addresses in it.
 
 ### Admin login
 

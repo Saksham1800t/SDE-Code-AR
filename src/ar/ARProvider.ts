@@ -51,6 +51,8 @@ export interface ARProvider {
   /** Must be called straight from a tap: browsers require that for AR. */
   start(options: ARStartOptions): Promise<void>
   stop(): Promise<void>
+  /** The size the window next appears in, as a share of the usual one. */
+  setStartSize(share: number): void
   /** Locks the surface where it is aimed. False if there is nowhere to put it yet. */
   placeSurface(): boolean
   /** Unlocks the surface so it can be placed again. */

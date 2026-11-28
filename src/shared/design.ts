@@ -24,6 +24,11 @@ export type Background = (typeof BACKGROUNDS)[number]
 export type Font = (typeof FONTS)[number]
 export type Layout = (typeof LAYOUTS)[number]
 
+/** What the AR view can be set to, beyond the usual: our badge, a medium window, a glass hand. */
+export const AR_BADGES = ['client'] as const
+export const WINDOW_SIZES = ['small', 'large'] as const
+export const HAND_CHOICES = ['cutout', 'off'] as const
+
 /** The gestures shown on the start screen. */
 export const GESTURE_IDS = ['point', 'pinch', 'scroll'] as const
 export type GestureId = (typeof GESTURE_IDS)[number]
@@ -38,6 +43,7 @@ export const MAX_CONTACT_BUTTON_LENGTH = 24
 export const MAX_HEADING_LENGTH = 60
 export const MAX_INSTRUCTION_LENGTH = 160
 export const MAX_VISIT_LENGTH = 24
+export const MAX_SHARE_TITLE_LENGTH = 60
 
 /** Anything not given keeps the usual look. */
 export interface Design {
@@ -79,9 +85,29 @@ export interface Design {
   qrLogo?: boolean
   /** Hides the address written under the QR code. */
   hideLink?: boolean
+  /** The badge in the AR view: the client's logo and name instead of ours. */
+  arBadge?: (typeof AR_BADGES)[number]
+  /** The website window's size when it first appears; medium if not said. */
+  windowSize?: (typeof WINDOW_SIZES)[number]
+  /** What shows the hand over the website; a glass model if not said. */
+  handDisplay?: (typeof HAND_CHOICES)[number]
+  /** The hand pointer's colour: the accent colour, or one of its own. */
+  cursorColour?: string
+  /** The words of the page a paused link shows. */
+  pausedTitle?: string
+  pausedText?: string
+  /** The words for phones without AR, such as an iPhone. */
+  otherPhoneTitle?: string
+  otherPhoneText?: string
+  /** The words shown when the link is shared. */
+  shareTitle?: string
+  shareText?: string
 }
 
-export const IMAGE_KINDS = ['logo', 'picture'] as const
+/** The pictures an administrator chooses. */
+export const UPLOAD_KINDS = ['logo', 'picture'] as const
+/** Those, and the one the page editor draws for shared links. */
+export const IMAGE_KINDS = [...UPLOAD_KINDS, 'share'] as const
 export type ImageKind = (typeof IMAGE_KINDS)[number]
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 export type ImageType = (typeof IMAGE_TYPES)[number]
@@ -90,6 +116,7 @@ export type ImageType = (typeof IMAGE_TYPES)[number]
 export const IMAGE_LIMITS: Record<ImageKind, { bytes: number; side: number }> = {
   logo: { bytes: 200_000, side: 512 },
   picture: { bytes: 450_000, side: 1440 },
+  share: { bytes: 300_000, side: 1200 },
 }
 
 /** Which pictures a client has: each one's version, which changes with its contents. */
@@ -101,6 +128,9 @@ const shown = (value: unknown) => (value === true ? true : undefined)
 
 const readColour = (value: unknown): string | undefined =>
   typeof value === 'string' && COLOUR.test(value.toLowerCase()) ? value.toLowerCase() : undefined
+
+/** A colour of its own, or `brand` for the accent colour. */
+const readChoice = (value: unknown) => (value === 'brand' ? value : readColour(value))
 
 function readLinks(value: unknown): PageLink[] | undefined {
   if (!Array.isArray(value)) return undefined
@@ -145,12 +175,46 @@ export function readDesign(value: unknown): Design {
     computerText: line(given.computerText, MAX_INSTRUCTION_LENGTH),
     hideVisit: shown(given.hideVisit),
     visitText: line(given.visitText, MAX_VISIT_LENGTH),
-    qrColour: given.qrColour === 'brand' ? 'brand' : readColour(given.qrColour),
+    qrColour: readChoice(given.qrColour),
     qrLogo: shown(given.qrLogo),
     hideLink: shown(given.hideLink),
+    arBadge: oneOf(AR_BADGES, given.arBadge),
+    windowSize: oneOf(WINDOW_SIZES, given.windowSize),
+    handDisplay: oneOf(HAND_CHOICES, given.handDisplay),
+    cursorColour: readChoice(given.cursorColour),
+    pausedTitle: line(given.pausedTitle, MAX_HEADING_LENGTH),
+    pausedText: line(given.pausedText, MAX_INSTRUCTION_LENGTH),
+    otherPhoneTitle: line(given.otherPhoneTitle, MAX_HEADING_LENGTH),
+    otherPhoneText: line(given.otherPhoneText, MAX_INSTRUCTION_LENGTH),
+    shareTitle: line(given.shareTitle, MAX_SHARE_TITLE_LENGTH),
+    shareText: line(given.shareText, MAX_INSTRUCTION_LENGTH),
   }
   return Object.fromEntries(Object.entries(design).filter(([, part]) => part !== undefined))
 }
+
+/**
+ * What the page of a paused link needs: how it looks and how to get in touch. Nothing
+ * that could lead to the website, such as the line under the name or the buttons.
+ */
+const PAUSED_PARTS = [
+  'displayName',
+  'accent',
+  'theme',
+  'background',
+  'font',
+  'hideBadge',
+  'hideContact',
+  'contactText',
+  'contactButton',
+  'contactTo',
+  'pausedTitle',
+  'pausedText',
+] as const satisfies readonly (keyof Design)[]
+
+export const pausedDesign = (design: Design): Design =>
+  Object.fromEntries(
+    PAUSED_PARTS.filter((part) => design[part] !== undefined).map((part) => [part, design[part]]),
+  )
 
 /** Empty text, "off" and empty lists simply mean the usual look. */
 const nothing = (value: unknown): boolean =>

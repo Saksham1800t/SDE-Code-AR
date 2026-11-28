@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { CURSOR_GLIDE_MS } from '../config/constants'
 import type { PointerState } from '../interaction/useVirtualPointer'
 import type { Channel } from '../utils/channel'
@@ -14,7 +14,14 @@ function cursorMode(gesture: PointerState['gesture']): 'point' | 'pinch' | 'scro
  * stretches into arrows while scrolling. Updated through a ref, so cursor motion
  * never re-renders React.
  */
-export function HandCursor({ pointerStates }: { pointerStates: Channel<PointerState> }) {
+export function HandCursor({
+  pointerStates,
+  colours,
+}: {
+  pointerStates: Channel<PointerState>
+  /** The client's own colours for it. */
+  colours?: CSSProperties
+}) {
   const cursorRef = useRef<HTMLDivElement>(null)
 
   useEffect(
@@ -40,7 +47,14 @@ export function HandCursor({ pointerStates }: { pointerStates: Channel<PointerSt
   )
 
   return (
-    <div ref={cursorRef} className={styles.cursor} data-visible="false" aria-hidden="true">
+    <div
+      ref={cursorRef}
+      className={styles.cursor}
+      // Moved by writing to the element, which changing these colours leaves in place.
+      style={colours}
+      data-visible="false"
+      aria-hidden="true"
+    >
       <span className={styles.ring} />
       <span className={styles.dot} />
     </div>

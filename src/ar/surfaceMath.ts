@@ -31,11 +31,18 @@ export interface Fit {
   maxWidthM: number
 }
 
-const STANDARD_FIT: Fit = {
+export const STANDARD_FIT: Fit = {
   widthFraction: AR_SURFACE_SCREEN_WIDTH_FRACTION,
   heightFraction: AR_SURFACE_SCREEN_HEIGHT_FRACTION,
   maxWidthM: AR_SURFACE_MAX_WIDTH_M,
 }
+
+/** The same fit for a window that is to look `share` times as large. */
+export const scaledFit = (fit: Fit, share: number): Fit => ({
+  widthFraction: fit.widthFraction * share,
+  heightFraction: fit.heightFraction * share,
+  maxWidthM: fit.maxWidthM * share,
+})
 
 /** The orientation of a window at `center` that faces the viewer, without roll. */
 export function facing(center: Vector3, viewer: Vector3): Quaternion {

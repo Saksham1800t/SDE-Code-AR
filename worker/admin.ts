@@ -5,15 +5,15 @@
  */
 import { ADMIN_API, checkDetails, codeProblem, readWebsite, type Client, type FrameCheck } from '../src/shared/admin'
 import type { ClientRow, Database } from './database'
-import { DESIGN_COLUMNS, saveDesign, toDesign } from './design'
+import { DESIGN_COLUMNS, forgetImage, saveDesign, toDesign } from './design'
 import { framingRefusal } from './framing'
 import { reply } from './reply'
 import { isSignedIn, signIn, signOut, TRY_WINDOW_S, usablePassword } from './session'
 
 const CHECK_TIMEOUT_MS = 8000
 const MAX_BODY_LENGTH = 5000
-/** A design may carry both of its pictures. */
-const MAX_DESIGN_LENGTH = 1_000_000
+/** A design may carry all of its pictures. */
+const MAX_DESIGN_LENGTH = 1_400_000
 const COLUMNS = `code, name, website_url, view, status, ${DESIGN_COLUMNS}`
 
 const toClient = ({ code, name, website_url, view, status, ...row }: ClientRow): Client => ({
@@ -98,13 +98,19 @@ async function updateClient(
   if (!checked.details) return reply({ problems: checked.problems }, 400)
 
   const { name, siteUrl, view } = checked.details
-  await db
-    .prepare(
-      `UPDATE clients SET name = ?2, website_url = ?3, view = ?4, status = ?5,
-       updated_at = datetime('now') WHERE code = ?1`,
-    )
-    .bind(code, name, siteUrl, view, next.status)
-    .run()
+  const changes = [
+    db
+      .prepare(
+        `UPDATE clients SET name = ?2, website_url = ?3, view = ?4, status = ?5,
+         updated_at = datetime('now') WHERE code = ?1`,
+      )
+      .bind(code, name, siteUrl, view, next.status),
+  ]
+  // The picture for shared links shows the name: an old one must not stay.
+  if (name !== row.name && !toDesign(row).design.displayName) {
+    changes.push(forgetImage(db, code, 'share'))
+  }
+  await db.batch(changes)
   return reply({ client: toClient((await findClient(db, code))!) })
 }
 

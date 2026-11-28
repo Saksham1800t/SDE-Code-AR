@@ -4,7 +4,7 @@ import styles from './Studio.module.css'
 
 /** Outlines, in the preview only, showing what can be clicked and what is chosen. */
 const MARKS = `
-  [data-pick]:not([data-pick='background']) { cursor: pointer }
+  [data-pick]:not([data-pick='background']) { cursor: pointer; pointer-events: auto !important }
   [data-pick]:not([data-pick='background']):hover { outline: 2px dashed #2457ff; outline-offset: 3px }
   [data-picked]:not([data-pick='background']) { outline: 2px solid #2457ff; outline-offset: 3px }
 `

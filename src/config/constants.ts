@@ -21,6 +21,10 @@ export const DEFAULT_ACCENT = '#6d1fc4'
 export const QR_LEAST_CONTRAST = 4.5
 /** How much of a QR code's width a logo in its middle takes, with its white edge. */
 export const QR_LOGO_SHARE = 0.22
+/** The website window's size when it first appears, as a share of the usual one. */
+export const WINDOW_START_SIZES = { small: 0.75, medium: 1, large: 1.15 }
+/** What lies behind the camera screens' controls, for keeping colours readable on it. */
+export const AR_CONTROL_BACKGROUND = '#08090c'
 /** The page behind everything, for each theme. */
 export const PAGE_COLOURS = { dark: '#08090c', light: '#f7f6f2' }
 

@@ -12,6 +12,7 @@ import {
   type Design,
 } from '../../../shared/design'
 import { contrast } from '../../../utils/colour'
+import { ColourChoice } from './Choices'
 import styles from './Studio.module.css'
 
 interface ComputerPanelProps {
@@ -23,15 +24,8 @@ interface ComputerPanelProps {
 
 /** The screen a computer gets: its words, its button and its QR code. */
 export function ComputerPanel({ design, hasLogo, onChange }: ComputerPanelProps) {
-  const colour = design.qrColour
-  const own = colour !== undefined && colour !== 'brand'
   const ink = qrLook(design, undefined).colour
   const pale = !!ink && contrast(ink, '#ffffff') < QR_LEAST_CONTRAST
-  const colours = [
-    { name: 'Black', chosen: !colour, value: undefined },
-    { name: 'Brand colour', chosen: colour === 'brand', value: 'brand' },
-    { name: 'Other', chosen: own, value: own ? colour : (design.accent ?? DEFAULT_ACCENT) },
-  ]
 
   return (
     <>
@@ -82,29 +76,13 @@ export function ComputerPanel({ design, hasLogo, onChange }: ComputerPanelProps)
 
       <fieldset className={styles.field} data-field="qr">
         <legend>QR code</legend>
-        <div className={styles.segment} role="group" aria-label="Code colour">
-          {colours.map(({ name, chosen, value }) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={chosen}
-              onClick={() => onChange({ qrColour: value })}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        {own && (
-          <div className={styles.swatches}>
-            <input
-              type="color"
-              className={styles.own}
-              aria-label="Code colour"
-              value={colour}
-              onChange={(event) => onChange({ qrColour: event.target.value })}
-            />
-          </div>
-        )}
+        <ColourChoice
+          label="Code colour"
+          usual="Black"
+          value={design.qrColour}
+          start={design.accent ?? DEFAULT_ACCENT}
+          onChange={(qrColour) => onChange({ qrColour })}
+        />
         {pale && (
           <p className={styles.problem} role="status">
             This colour is pale, so the code uses a darker shade that cameras can read.

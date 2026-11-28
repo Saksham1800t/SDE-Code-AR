@@ -16,3 +16,57 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* The client's own badge, with our credit in small letters under it. */
+.client {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  /* Clear of the Exit button. */
+  max-width: calc(100vw - 120px);
+  pointer-events: none;
+}
+
+.client .badge {
+  position: static;
+  max-width: 100%;
+  padding-left: 6px;
+  border-color: var(--color-accent-light);
+}
+
+.badge img {
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.initial {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-accent-deep);
+  color: var(--color-on-accent);
+  font-size: 13px;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.credit {
+  padding-left: 4px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
+}

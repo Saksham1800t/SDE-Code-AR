@@ -1,8 +1,8 @@
-import type { ExperienceDefinition } from '../config/experiences'
+import type { ClientLook } from './pageLook'
 import styles from './Screen.module.css'
 
 /** The experience's logo, or the initial of a client without one. */
-export function BrandMark({ experience, size }: { experience: ExperienceDefinition; size: number }) {
+export function BrandMark({ experience, size }: { experience: ClientLook; size: number }) {
   if (experience.logo) {
     return (
       <img

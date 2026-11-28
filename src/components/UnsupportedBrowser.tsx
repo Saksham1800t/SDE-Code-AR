@@ -13,6 +13,8 @@ import {
   COMPUTER_HEADING,
   COMPUTER_TEXT,
   opensBeside,
+  OTHER_PHONE_TEXT,
+  OTHER_PHONE_TITLE,
   pageContact,
   VISIT_BUTTON,
 } from './pageWords'
@@ -124,20 +126,15 @@ export function ComputerScreen({
   )
 }
 
-/** Shown when the device or browser cannot run the experience. */
-export function UnsupportedBrowser({ issue, experience, websiteUrl }: UnsupportedBrowserProps) {
-  if (issue === 'not-android' && !isHandheld(navigator.userAgent)) {
-    return <ComputerScreen experience={experience} websiteUrl={websiteUrl} />
-  }
-
-  // Another phone, such as an iPhone, or an Android phone that needs a change.
-  const { title, text } =
-    issue === 'not-android'
-      ? {
-          title: 'AR needs an Android phone',
-          text: 'On this phone you can still visit the website.',
-        }
-      : ISSUE_COPY[issue]
+/** Another phone, such as an iPhone, or an Android phone that needs a change. */
+export function PhoneScreen({ issue, experience, websiteUrl }: UnsupportedBrowserProps) {
+  const other = issue === 'not-android'
+  const { title, text } = other
+    ? {
+        title: experience.design?.otherPhoneTitle ?? OTHER_PHONE_TITLE,
+        text: experience.design?.otherPhoneText ?? OTHER_PHONE_TEXT,
+      }
+    : ISSUE_COPY[issue]
   const openInChrome = issue === 'not-chrome' && /Android/i.test(navigator.userAgent)
 
   return (
@@ -145,10 +142,15 @@ export function UnsupportedBrowser({ issue, experience, websiteUrl }: Unsupporte
       className={`${styles.screen} ${styles.branded}`}
       {...pageLook(experience)}
       data-layout={experience.design?.layout}
+      data-pick="background"
     >
       <Brand experience={experience} />
-      <h2 className={styles.title}>{title}</h2>
-      <p className={styles.text}>{text}</p>
+      <h2 className={styles.title} data-pick={other ? 'otherPhoneTitle' : undefined}>
+        {title}
+      </h2>
+      <p className={styles.text} data-pick={other ? 'otherPhoneText' : undefined}>
+        {text}
+      </p>
       {openInChrome && (
         <a className={styles.primary} href={chromeIntentUrl(window.location)}>
           Open in Chrome
@@ -162,4 +164,10 @@ export function UnsupportedBrowser({ issue, experience, websiteUrl }: Unsupporte
       <ContactCard experience={experience} />
     </main>
   )
+}
+
+/** Shown when the device or browser cannot run the experience. */
+export function UnsupportedBrowser(props: UnsupportedBrowserProps) {
+  const computer = props.issue === 'not-android' && !isHandheld(navigator.userAgent)
+  return computer ? <ComputerScreen {...props} /> : <PhoneScreen {...props} />
 }

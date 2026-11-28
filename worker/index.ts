@@ -1,16 +1,18 @@
 /**
  * The app's server on Cloudflare. It answers `/api/e/<code>` with one client's link
- * and `/admin/api/…` for managing clients; everything else is the built app, served as
- * static files.
+ * and `/admin/api/…` for managing clients, and puts a client's name and picture into
+ * the page at `/e/<code>`, for links shared in chats; everything else is the built app,
+ * served as static files.
  */
 import { ADMIN_API } from '../src/shared/admin'
 import { isClientCode } from '../src/shared/clients'
-import type { ImageKind } from '../src/shared/design'
+import { pausedDesign, type ImageKind } from '../src/shared/design'
 import { parseSiteAddress } from '../src/utils/siteAddress'
 import { handleAdmin } from './admin'
 import type { ClientRow, Database } from './database'
 import { DESIGN_COLUMNS, serveImage, toDesign } from './design'
 import { reply } from './reply'
+import { clientPage, PAGE_PATH } from './sharePage'
 
 export interface Env {
   DB: Database
@@ -20,7 +22,7 @@ export interface Env {
 }
 
 /** A client's link, or one of its pictures. */
-const CLIENT_PATH = /^\/api\/e\/([^/]+)(?:\/(logo|picture))?$/
+const CLIENT_PATH = /^\/api\/e\/([^/]+)(?:\/(logo|picture|share))?$/
 
 const notFound = () => reply({ error: 'not-found' }, 404)
 
@@ -32,7 +34,10 @@ async function readClient(code: string, env: Env, appOrigin: string): Promise<Re
     .bind(code)
     .first<ClientRow>()
   if (!row) return notFound()
-  if (row.status !== 'active') return reply({ status: 'paused', name: row.name })
+  const { design, images } = toDesign(row)
+  if (row.status !== 'active') {
+    return reply({ status: 'paused', name: row.name, design: pausedDesign(design), images })
+  }
 
   // Checked again here, whatever put it in the database.
   const site = parseSiteAddress(row.website_url, appOrigin)
@@ -40,7 +45,6 @@ async function readClient(code: string, env: Env, appOrigin: string): Promise<Re
     console.error(`Client "${code}" has an unusable website address`)
     return reply({ error: 'unavailable' }, 500)
   }
-  const { design, images } = toDesign(row)
   return reply({
     status: 'active',
     name: row.name,
@@ -68,6 +72,7 @@ async function answer(request: Request, env: Env, url: URL): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (PAGE_PATH.test(url.pathname)) return clientPage(request, env, url)
     const forServer =
       url.pathname.startsWith('/api/') || url.pathname.startsWith(`${ADMIN_API}/`)
     if (!forServer) return env.ASSETS.fetch(request)

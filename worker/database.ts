@@ -17,6 +17,7 @@ export interface ClientRow {
   design: string
   logo: string | null
   picture: string | null
+  share: string | null
   code: string
   name: string
   website_url: string

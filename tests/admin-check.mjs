@@ -56,7 +56,9 @@ const env = {
       }),
     }),
     // Not used here: designs have their own checks.
-    batch: async () => {},
+    batch: async (statements) => {
+      for (const statement of statements) await statement.run()
+    },
   },
   ASSETS: { fetch: async () => new Response('the app') },
 }

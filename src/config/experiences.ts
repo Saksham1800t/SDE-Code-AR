@@ -1,5 +1,5 @@
 import type { ClientReply } from '../shared/clients'
-import { clientImagePath, type Design, type ImageKind } from '../shared/design'
+import { clientImagePath, type Design, type ImageKind, type ImageVersions } from '../shared/design'
 import type { ViewMode } from '../website/viewMode'
 import { BRAND_LOGO_URL, CLIENT_WATERMARK_TEXT, WATERMARK_TEXT } from './constants'
 
@@ -75,11 +75,23 @@ export function presentClient(
   }
 }
 
-/** The experience of a client whose link is active. */
-export function clientExperience(code: string, reply: ActiveClient): ExperienceDefinition {
+/** Where the pictures a client's pages show can be fetched. */
+function pictureAddresses(code: string, images: ImageVersions) {
   const address = (kind: ImageKind) => {
-    const version = reply.images[kind]
+    const version = images[kind]
     return version ? clientImagePath(code, kind, version) : undefined
   }
-  return presentClient(code, reply, { logo: address('logo'), picture: address('picture') })
+  return { logo: address('logo'), picture: address('picture') }
+}
+
+/** The experience of a client whose link is active. */
+export function clientExperience(code: string, reply: ActiveClient): ExperienceDefinition {
+  return presentClient(code, reply, pictureAddresses(code, reply.images))
+}
+
+type PausedClient = Extract<ClientReply, { status: 'paused' }>
+
+/** How the page of a paused link looks. */
+export function pausedLook(code: string, { name, design, images }: PausedClient) {
+  return { title: design.displayName ?? name, design, ...pictureAddresses(code, images) }
 }

@@ -79,11 +79,6 @@
   color: var(--color-on-action);
 }
 
-.rail small {
-  font-size: 10px;
-  font-weight: 400;
-}
-
 /* Dotted, so that the screen being edited stands out. */
 .canvas {
   display: flex;
@@ -176,6 +171,18 @@
 .panel h2 {
   margin: 0;
   font-size: 18px;
+}
+
+.subhead {
+  margin: 4px 0 -6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.panel h2 + .subhead {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .field {
@@ -392,7 +399,6 @@
     min-height: 48px;
   }
 
-  .rail small,
   .hint,
   .long {
     display: none;

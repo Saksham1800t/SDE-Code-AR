@@ -25,7 +25,8 @@ export function contrast(a: string, b: string): number {
 export const textOn = (background: string) =>
   contrast(background, LIGHT_TEXT) >= contrast(background, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT
 
-const mix = (from: string, to: string, share: number) => {
+/** `from` with `share` of it replaced by `to`. */
+export const mix = (from: string, to: string, share: number) => {
   const target = channels(to)
   return `#${channels(from)
     .map((channel, i) => Math.round(channel + (target[i] - channel) * share))

@@ -51,6 +51,7 @@ export class OverlayProvider implements ARProvider {
   readonly camera = null
   readonly ended = new Channel<void>()
   private window = START
+  private startSize = START.size
   private adjusting: { from: Window; box: WindowBox } | null = null
 
   async initialize(): Promise<boolean> {
@@ -67,9 +68,13 @@ export class OverlayProvider implements ARProvider {
     return true
   }
 
+  setStartSize(share: number): void {
+    this.startSize = share
+  }
+
   /** Back to the starting size and place. */
   resetPlacement(): void {
-    this.window = START
+    this.window = { ...START, size: this.startSize }
     this.adjusting = null
     this.update()
   }

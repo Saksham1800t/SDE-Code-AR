@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ContactCard } from '../components/ContactCard'
+import { brandBrowserTab } from '../components/pageLook'
+import { PausedScreen } from '../components/PausedScreen'
 import styles from '../components/Screen.module.css'
-import { clientExperience } from '../config/experiences'
+import { clientExperience, pausedLook } from '../config/experiences'
 import { loadClient, type ClientResult } from '../utils/loadClient'
 import { ExperienceEntry } from './ExperienceEntry'
 import { NotFound } from './NotFound'
@@ -26,6 +27,14 @@ export function ClientEntry({ code }: { code: string }) {
     [code, reply],
   )
 
+  const paused = useMemo(
+    () => (reply?.status === 'paused' ? pausedLook(code, reply) : null),
+    [code, reply],
+  )
+  useEffect(() => {
+    if (paused) brandBrowserTab(paused)
+  }, [paused])
+
   if (experience) return <ExperienceEntry experience={experience} />
   if (result?.kind === 'missing') return <NotFound />
 
@@ -38,15 +47,7 @@ export function ClientEntry({ code }: { code: string }) {
     )
   }
 
-  if (reply) {
-    return (
-      <main className={`${styles.screen} ${styles.branded}`}>
-        <h1 className={`${styles.title} ${styles.middle}`}>This link is paused</h1>
-        <p className={styles.text}>The AR view of {reply.name} is not available right now.</p>
-        <ContactCard />
-      </main>
-    )
-  }
+  if (paused) return <PausedScreen look={paused} />
 
   const retry = () => {
     setResult(null)
