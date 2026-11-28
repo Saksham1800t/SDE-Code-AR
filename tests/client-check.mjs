@@ -94,7 +94,7 @@ let result = await loadClient('acme')
 check('app: finds a client', result.kind === 'found' && result.reply.status === 'active')
 const experience = clientExperience('acme', result.reply)
 check('app: presents it under the client\'s name', experience.title === 'Acme' && experience.tagline === 'acme.example' && experience.view === 'mobile' && !experience.logo)
-check('app: with the powered-by badge', experience.watermark === 'Powered by SDE Code')
+check('app: with the powered-by badge', experience.watermark === 'Powered by SDE View')
 check('app: knows a missing link', (await loadClient('nobody')).kind === 'missing')
 check('app: knows a paused link', (await loadClient('resting')).reply?.status === 'paused')
 for (const [name, fetch] of [

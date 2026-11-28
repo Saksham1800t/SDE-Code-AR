@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAR } from '../ar/useAR'
 import { UnsupportedBrowser } from '../components/UnsupportedBrowser'
-import {
-  HOME_EXPERIENCE_ID,
-  QUERY_FLAG_BYPASS_DEVICE_CHECK,
-  QUERY_PARAM_SITE,
-} from '../config/constants'
+import { QUERY_FLAG_BYPASS_DEVICE_CHECK, QUERY_PARAM_SITE } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
 import { findSupportIssue, readBrowserEnvironment } from '../utils/deviceSupport'
 import { hasQueryFlag, queryParam } from '../utils/queryFlags'
@@ -26,7 +22,7 @@ function readTestSite(): string | null {
   return value === null ? null : (parseSiteAddress(value, window.location.origin).url ?? null)
 }
 
-/** `/` and `/e/:id`: the device gate, the start screen and the running experience. */
+/** `/e/:id`: the device gate, the start screen and the running experience. */
 export function ExperienceEntry({ experience }: { experience: ExperienceDefinition }) {
   const [supportIssue] = useState(() =>
     findSupportIssue(readBrowserEnvironment(), hasQueryFlag(QUERY_FLAG_BYPASS_DEVICE_CHECK)),
@@ -41,8 +37,7 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
   const ar = useAR(surfaceRef)
 
   useEffect(() => {
-    document.title =
-      experience.id === HOME_EXPERIENCE_ID ? `${experience.title} AR` : experience.title
+    document.title = experience.title
   }, [experience])
 
   const start = () => {

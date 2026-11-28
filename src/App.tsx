@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import screenStyles from './components/Screen.module.css'
 import { ClientEntry } from './pages/ClientEntry'
 import { ExperienceEntry } from './pages/ExperienceEntry'
+import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
 import { SitePage } from './pages/SitePage'
 import { resolveRoute } from './utils/routes'
@@ -15,6 +16,8 @@ export default function App() {
   const [route] = useState(() => resolveRoute(window.location.pathname))
 
   switch (route.kind) {
+    case 'home':
+      return <Home />
     case 'experience':
       return <ExperienceEntry experience={route.experience} />
     case 'client':

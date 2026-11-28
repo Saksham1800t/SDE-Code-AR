@@ -1,8 +1,8 @@
 /*
- * SDE Code AR hand controls.
+ * SDE View hand controls.
  *
  * Add this to a website so that visitors can point at it, click it and scroll it by
- * hand while it is shown inside the SDE Code AR app. It does nothing anywhere else.
+ * hand while it is shown inside the SDE View app. It does nothing anywhere else.
  * Load it from the app's own address:
  *
  *   <script src="https://your-ar-app.example/ar-bridge.js"></script>

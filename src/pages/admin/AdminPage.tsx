@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import screenStyles from '../../components/Screen.module.css'
-import { BRAND_LOGO_URL } from '../../config/constants'
+import { ADMIN_TITLE, BRAND_LOGO_URL } from '../../config/constants'
 import { MIN_PASSWORD_LENGTH, type Client } from '../../shared/admin'
 import { listClients, signOut, type AdminError } from '../../utils/adminApi'
 import styles from './Admin.module.css'
@@ -50,7 +50,7 @@ export default function AdminPage() {
   }, [])
 
   useEffect(() => {
-    document.title = 'AR Admin'
+    document.title = ADMIN_TITLE
     load()
   }, [load])
 
@@ -126,7 +126,7 @@ export default function AdminPage() {
     <div className={styles.page}>
       <header className={styles.top}>
         <img src={BRAND_LOGO_URL} alt="" width="28" height="28" />
-        <h1>AR Admin</h1>
+        <h1>{ADMIN_TITLE}</h1>
         <button type="button" className={styles.signOut} onClick={leave}>
           Sign out
         </button>

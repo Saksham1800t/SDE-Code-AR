@@ -3,8 +3,8 @@ import type { ViewMode } from '../website/viewMode'
 import { BRAND_LOGO_URL, CLIENT_WATERMARK_TEXT, WATERMARK_TEXT } from './constants'
 
 /**
- * Something the app can present: the home one at `/`, others at `/e/:id`. Our own are
- * listed here; clients' are looked up on the server.
+ * Something the app can present, at `/e/:id`. Our own are listed here; clients' are
+ * looked up on the server.
  */
 export type ExperienceDefinition = {
   id: string
@@ -29,19 +29,11 @@ export type ExperienceDefinition = {
     }
 )
 
-const OURS = { logo: BRAND_LOGO_URL, watermark: WATERMARK_TEXT }
-
 const DEFINITIONS: ExperienceDefinition[] = [
-  {
-    ...OURS,
-    id: 'sde',
-    title: 'SDE Code',
-    tagline: 'The AI-first IDE.',
-    siteUrl: 'https://sde-code-web.vercel.app/',
-  },
   // Not linked from anywhere: a website of our own, for trying the gestures.
   {
-    ...OURS,
+    logo: BRAND_LOGO_URL,
+    watermark: WATERMARK_TEXT,
     id: 'demo',
     title: 'AR Shop Demo',
     tagline: 'Try the hand gestures.',

@@ -3,19 +3,19 @@
  * Logic files must import from this module instead of hardcoding numbers.
  */
 
-// ── Routing ────────────────────────────────────────────────────────────────
-/** The experience shown at `/`. */
-export const HOME_EXPERIENCE_ID = 'sde'
-
 // ── Brand and contact ──────────────────────────────────────────────────────
+export const BRAND_NAME = 'SDE View'
 export const BRAND_LOGO_URL = '/sde-mark.png'
+export const ADMIN_TITLE = `${BRAND_NAME} Admin`
 /** The badge shown in a corner of the AR and camera views… */
-export const WATERMARK_TEXT = 'SDE Code AR'
+export const WATERMARK_TEXT = BRAND_NAME
 /** …and the one on a client's link. */
-export const CLIENT_WATERMARK_TEXT = 'Powered by SDE Code'
+export const CLIENT_WATERMARK_TEXT = `Powered by ${BRAND_NAME}`
+/** The client whose link the front page's “Try it” opens. Add it in the admin panel. */
+export const EXAMPLE_CODE = 'sde-code'
 /** Where the “Contact us” buttons send their message. Every visitor can read it. */
 export const CONTACT_EMAIL: string = 'sakshamagarwal0507@gmail.com'
-export const CONTACT_SUBJECT = 'AR experience for my website'
+export const CONTACT_SUBJECT = `${BRAND_NAME} for my website`
 
 // ── URL query flags (enabled with `?name=1`) ───────────────────────────────
 export const QUERY_FLAG_DEBUG = 'debug'

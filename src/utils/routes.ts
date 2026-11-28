@@ -1,8 +1,9 @@
-import { HOME_EXPERIENCE_ID } from '../config/constants'
 import { EXPERIENCES, type ExperienceDefinition } from '../config/experiences'
 import { isClientCode } from '../shared/clients'
 
 export type Route =
+  /** `/`, the front page. */
+  | { kind: 'home' }
   | { kind: 'experience'; experience: ExperienceDefinition }
   /** `/e/<code>` for a client, who may or may not exist: the server knows. */
   | { kind: 'client'; code: string }
@@ -12,13 +13,14 @@ export type Route =
   | { kind: 'site'; sitePath: NonNullable<ExperienceDefinition['sitePath']> }
   | { kind: 'not-found' }
 
-export const experiencePath = (id: string) => (id === HOME_EXPERIENCE_ID ? '/' : `/e/${id}`)
+export const experiencePath = (id: string) => `/e/${id}`
 
 export function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/(?<=.)\/+$/, '') // ignore trailing slashes
+  if (path === '/') return { kind: 'home' }
   if (path === '/admin') return { kind: 'admin' }
 
-  const id = path === '/' ? HOME_EXPERIENCE_ID : (/^\/e\/([^/]+)$/.exec(path)?.[1] ?? '')
+  const id = /^\/e\/([^/]+)$/.exec(path)?.[1] ?? ''
   const experience = EXPERIENCES.get(id)
   if (experience) return { kind: 'experience', experience }
   if (isClientCode(id)) return { kind: 'client', code: id }

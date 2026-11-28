@@ -1,0 +1,384 @@
+/* The front page: light, unlike the camera screens. */
+.page {
+  --ink: #15161a;
+  --soft: #55575f;
+  --rule: #cfcdc5;
+  --blue: #2457ff;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f7f6f2;
+  color: var(--ink);
+  color-scheme: light;
+  /* Unlike the AR view, text here can be selected. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Fills the screen where there is room, and scrolls where there is not. */
+.sheet {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 18px;
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 48px calc(28px + env(safe-area-inset-bottom));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+/* The logo is white, so it sits on a dark tile. */
+.brand img {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--ink);
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.solid {
+  background: var(--ink);
+  color: #fff;
+}
+
+.outline {
+  border-color: var(--rule);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(32px, 4.2vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -1px;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 560px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* A room: a wall above and a floor below. */
+.stage {
+  display: flex;
+  flex: 1 0 260px;
+  justify-content: center;
+  max-height: 480px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(#e9e6dd 0 62%, #d6d1c4 62%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene {
+  position: relative;
+  width: min(100%, 680px);
+}
+
+.floor {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  left: 4%;
+  height: 38%;
+  background-image:
+    linear-gradient(rgb(23 24 28 / 18%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(23 24 28 / 18%) 1px, transparent 1px);
+  background-size: 34px 22px;
+  transform: perspective(300px) rotateX(48deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.shadow {
+  position: absolute;
+  right: 25%;
+  bottom: 7%;
+  left: 25%;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 35%);
+  filter: blur(10px);
+}
+
+.window {
+  position: absolute;
+  top: 6%;
+  right: 14%;
+  bottom: 25%;
+  left: 14%;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 50px rgb(0 0 0 / 22%);
+  transform: perspective(900px) rotateY(-11deg);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-bottom: 1px solid #e6e6ec;
+}
+
+.bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4d4dc;
+}
+
+.bar span {
+  margin-left: 8px;
+  color: #8a8a96;
+  font-size: 10px;
+}
+
+.content {
+  position: absolute;
+  inset: 34px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.banner {
+  flex: 1;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #cfd9ff, var(--blue));
+}
+
+.line {
+  width: 72%;
+  height: 7px;
+  border-radius: 4px;
+  background: #dedee6;
+}
+
+.line + .line {
+  width: 46%;
+}
+
+.tiles {
+  display: flex;
+  gap: 7px;
+  height: 22%;
+}
+
+.tiles i {
+  flex: 1;
+  border-radius: 6px;
+  background: #ececf2;
+}
+
+.arc {
+  position: absolute;
+  right: -11px;
+  bottom: -11px;
+  width: 28px;
+  height: 28px;
+  border: solid #fff;
+  border-width: 0 5px 5px 0;
+  border-radius: 0 0 20px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+
+.cursor {
+  position: absolute;
+  top: 55%;
+  left: 62%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--blue);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 70%);
+}
+
+.handle {
+  position: absolute;
+  right: 42%;
+  bottom: 18%;
+  left: 42%;
+  height: 7px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+}
+
+.steps {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+}
+
+.steps b {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+}
+
+.steps strong,
+.steps span {
+  display: block;
+}
+
+.steps strong {
+  font-size: 15px;
+}
+
+.steps span {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.end {
+  display: none;
+}
+
+/* On a phone: one column, with the contact button at the end. */
+@media (max-width: 760px) {
+  .sheet {
+    gap: 14px;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .top {
+    min-height: 0;
+  }
+
+  .brand img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .main {
+    gap: 16px;
+  }
+
+  .intro h1 {
+    font-size: 31px;
+    letter-spacing: -0.5px;
+  }
+
+  .buttons {
+    align-self: stretch;
+  }
+
+  .buttons .button {
+    flex: 1;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .stage {
+    flex: none;
+    height: 212px;
+  }
+
+  .steps {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .steps li {
+    flex: none;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .end {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .end small {
+    color: var(--soft);
+    font-size: 12.5px;
+  }
+}

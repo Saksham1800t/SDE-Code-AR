@@ -1,8 +1,8 @@
-# SDE Code AR
+# SDE View
 
-The [SDE Code](https://sde-code-web.vercel.app/) website floating in front of your
-phone's rear camera, controlled with your bare hand. A web app for **Android + Google Chrome**, with a small server on
-Cloudflare for client links and the admin panel that manages them.
+A client's website floating in front of a phone's rear camera, controlled with a bare
+hand. A web app for **Android + Google Chrome**, with a small server on Cloudflare for
+client links and the admin panel that manages them.
 
 QR code or link → start screen → camera → website → point, pinch and scroll →
 anchored to a real surface with WebXR where supported.
@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-On a computer, open `http://localhost:5173/?bypassDeviceCheck=1&debug=1`.
+On a computer, open `http://localhost:5173/e/demo?bypassDeviceCheck=1&debug=1`.
 
 `npm install` copies the MediaPipe runtime into `public/models/wasm`. The hand model
 `public/models/hand_landmarker.task` (7.8 MB) is from
@@ -62,7 +62,7 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 
 | Address       | Shows                                                        |
 | ------------- | ------------------------------------------------------------ |
-| `/`           | SDE Code in AR                                               |
+| `/`           | The front page: what SDE View is, an example and contact     |
 | `/e/<code>`   | A client's website; see [Client links](#client-links)        |
 | `/e/demo`     | A demo shop that is part of the app, for trying the gestures |
 | `/demo-site`  | The demo shop as an ordinary page                            |
@@ -83,9 +83,13 @@ another unsupported browser gets a button to visit the website.
 ## Client links
 
 `/e/<code>` opens a client's website under the client's name, with a **Powered by
-SDE Code** badge and our contact card. The app asks the server
+SDE View** badge and our contact card. The app asks the server
 ([`worker/index.ts`](worker/index.ts), at `/api/e/<code>`), which reads a Cloudflare
 D1 database. Clients are not stored in this repository.
+
+The front page's **Try it** opens one client's link, `/e/sde-code` (`EXAMPLE_CODE` in
+[`src/config/constants.ts`](src/config/constants.ts)). Add that client in the admin
+panel and keep it active.
 
 A code is 2 to 40 lowercase letters, numbers and inner hyphens; `admin`, `api`,
 `demo`, `e` and `sde` are reserved.
@@ -109,10 +113,10 @@ download as PNG or SVG) and lets you:
 
 There is one password and no other account. Until it is set, nobody can sign in.
 
-1. In the Cloudflare dashboard, open the Worker, then **Settings → Variables and
-   Secrets → Add**.
-2. Choose the type **Secret**, name it `ADMIN_PASSWORD`, enter the password and
-   deploy. It needs at least 12 characters; use a long random one from a password
+1. In the Cloudflare dashboard, open the Worker, then **Settings → Runtime variables
+   and secrets → Add variable**.
+2. Enter `ADMIN_PASSWORD` as the key and the password as the value, tick **Secret**
+   and deploy. It needs at least 12 characters; use a long random one from a password
    manager, and never put it in a file of this project.
 3. Open `/admin` and sign in.
 
@@ -128,13 +132,16 @@ There is one password and no other account. Until it is set, nobody can sign in.
 
 The **Contact us** buttons open an email to `CONTACT_EMAIL` in
 [`src/config/constants.ts`](src/config/constants.ts), which every visitor can read.
-`WATERMARK_TEXT` and `BRAND_LOGO_URL` set the badge in the corner of the camera view;
-the colours are at the top of [`src/index.css`](src/index.css).
+`BRAND_NAME` names the app, and with `BRAND_LOGO_URL` makes the badge in the corner of
+the camera view. The camera and admin screens take their colours from the top of
+[`src/index.css`](src/index.css); the light front page has its own in
+[`Home.module.css`](src/pages/Home.module.css).
 
 ## Websites in a frame
 
-An experience with a `siteUrl` shows that website. While developing, `?site=https://…`
-shows another one; a built app ignores it.
+An experience with a `siteUrl` shows that website. While developing, adding
+`?site=https://…` to an experience's address, such as `/e/demo`, shows another one; a
+built app ignores it.
 
 Browser security limits what a web app can do with another website:
 

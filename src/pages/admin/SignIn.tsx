@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { BRAND_LOGO_URL } from '../../config/constants'
+import { ADMIN_TITLE, BRAND_LOGO_URL } from '../../config/constants'
 import { signIn, type AdminError } from '../../utils/adminApi'
 import styles from './Admin.module.css'
 
@@ -29,7 +29,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
       <main className={styles.signIn}>
         <form className={styles.form} onSubmit={submit}>
           <img src={BRAND_LOGO_URL} alt="" width="48" height="48" />
-          <h2>AR Admin</h2>
+          <h2>{ADMIN_TITLE}</h2>
           {/* There is one account; naming it lets a password manager save the entry. */}
           <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
           <label>
