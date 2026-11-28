@@ -30,6 +30,11 @@ export const MAX_SITE_ADDRESS_LENGTH = 1000
 export const SITE_HELLO_INTERVAL_MS = 1000
 /** …and how long without an answer before its hand controls count as gone. */
 export const SITE_LOST_AFTER_MS = 3500
+/** The admin panel's test of a website: how often it asks, and when it gives up. */
+export const SITE_TEST_GREET_MS = 400
+export const SITE_TEST_TIMEOUT_MS = 10_000
+/** Side of a downloaded QR code picture, in pixels. */
+export const QR_DOWNLOAD_SIDE_PX = 1024
 
 // ── QR code ────────────────────────────────────────────────────────────────
 /** Blank margin around the code, in modules. The QR standard asks for 4. */

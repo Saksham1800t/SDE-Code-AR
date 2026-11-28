@@ -1,38 +1,23 @@
 /**
- * The app's server on Cloudflare. It answers `/api/e/<code>` with one client's link;
- * everything else is the built app, served as static files.
+ * The app's server on Cloudflare. It answers `/api/e/<code>` with one client's link
+ * and `/admin/api/…` for managing clients; everything else is the built app, served as
+ * static files.
  */
-import { isClientCode, type ClientReply } from '../src/shared/clients'
+import { ADMIN_API } from '../src/shared/admin'
+import { isClientCode } from '../src/shared/clients'
 import { parseSiteAddress } from '../src/utils/siteAddress'
-
-// The parts of Cloudflare's database and file bindings that are used here.
-interface Database {
-  prepare(sql: string): {
-    bind(...values: unknown[]): { first<Row>(): Promise<Row | null> }
-  }
-}
+import { handleAdmin } from './admin'
+import type { ClientRow, Database } from './database'
+import { reply } from './reply'
 
 export interface Env {
   DB: Database
   ASSETS: { fetch(request: Request): Promise<Response> }
-}
-
-interface ClientRow {
-  name: string
-  website_url: string
-  view: 'desktop' | 'mobile'
-  status: 'active' | 'paused'
+  /** A secret set in the Cloudflare dashboard. */
+  ADMIN_PASSWORD?: string
 }
 
 const CLIENT_PATH = /^\/api\/e\/([^/]+)$/
-
-function reply(body: ClientReply | { error: string }, status = 200): Response {
-  // Never cached: pausing or changing a link takes effect at once.
-  return Response.json(body, {
-    status,
-    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-  })
-}
 
 const notFound = () => reply({ error: 'not-found' }, 404)
 
@@ -55,18 +40,25 @@ async function readClient(code: string, env: Env, appOrigin: string): Promise<Re
   return reply({ status: 'active', name: row.name, siteUrl: site.url, view: row.view })
 }
 
+async function answer(request: Request, env: Env, url: URL): Promise<Response> {
+  if (url.pathname.startsWith(`${ADMIN_API}/`)) return handleAdmin(request, env)
+
+  const code = CLIENT_PATH.exec(url.pathname)?.[1]
+  if (!code) return notFound()
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return reply({ error: 'method-not-allowed' }, 405)
+  }
+  return readClient(code, env, url.origin)
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
-
-    const code = CLIENT_PATH.exec(url.pathname)?.[1]
-    if (!code) return notFound()
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return reply({ error: 'method-not-allowed' }, 405)
-    }
+    const forServer =
+      url.pathname.startsWith('/api/') || url.pathname.startsWith(`${ADMIN_API}/`)
+    if (!forServer) return env.ASSETS.fetch(request)
     try {
-      return await readClient(code, env, url.origin)
+      return await answer(request, env, url)
     } catch (error) {
       console.error(error)
       return reply({ error: 'unavailable' }, 500)

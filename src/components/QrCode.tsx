@@ -1,12 +1,7 @@
-import { encode } from 'uqr'
-import { QR_QUIET_ZONE_MODULES } from '../config/constants'
+import { qrPath } from '../utils/qrPath'
 
 export function QrCode({ text, className }: { text: string; className?: string }) {
-  const { data, size } = encode(text, { ecc: 'M', border: QR_QUIET_ZONE_MODULES })
-  // One 1×1 square per dark module.
-  const path = data
-    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : '')))
-    .join('')
+  const { size, path } = qrPath(text)
   return (
     <svg
       className={className}

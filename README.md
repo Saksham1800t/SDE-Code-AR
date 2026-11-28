@@ -2,7 +2,7 @@
 
 The [SDE Code](https://sde-code-web.vercel.app/) website floating in front of your
 phone's rear camera, controlled with your bare hand. A web app for **Android + Google Chrome**, with a small server on
-Cloudflare for client links.
+Cloudflare for client links and the admin panel that manages them.
 
 QR code or link → start screen → camera → website → point, pinch and scroll →
 anchored to a real surface with WebXR where supported.
@@ -40,8 +40,8 @@ The npm cache stays in the project (`.npmrc`).
 
 `npm test` runs every `tests/*-check.mjs`. They cover gestures, the pointer, window
 moving and resizing, AR placement math, the hand model's pose, addresses, the
-messages sent to other websites, and client links with their database table and
-server.
+messages sent to other websites, client links with their database table and server,
+and the admin server with its sign-in.
 
 To try the app in a desktop browser with a simulated hand and AR session, run
 `npm run dev` and open
@@ -49,6 +49,14 @@ To try the app in a desktop browser with a simulated hand and AR session, run
 `&noar=1` for the screen view). Set the hand from the console through `window.script`.
 `node tests/other-site.mjs` serves a second website for trying outside sites. The
 simulation cannot show faults in Chrome's own AR, so check those on a phone.
+
+`npm run dev` has no server, so this page stands in for it:
+
+- Client screens: add `path=/e/acme&api=active` (`api` can also be `paused`,
+  `missing` or `failed`).
+- Admin panel: `?path=/admin&admin=ok` (`admin` can also be `empty`, `signed-out` or
+  `not-set-up`). Changes are forgotten on reload. The stand-in's password is in
+  [`tests/ar-harness.js`](tests/ar-harness.js).
 
 ## Addresses
 
@@ -58,6 +66,7 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 | `/e/<code>`   | A client's website; see [Client links](#client-links)        |
 | `/e/demo`     | A demo shop that is part of the app, for trying the gestures |
 | `/demo-site`  | The demo shop as an ordinary page                            |
+| `/admin`      | The [admin panel](#admin-panel), after signing in            |
 | anything else | "Experience not found"                                       |
 
 | Query flag             | Effect                                                   |
@@ -79,26 +88,41 @@ SDE Code** badge and our contact card. The app asks the server
 D1 database. Clients are not stored in this repository.
 
 A code is 2 to 40 lowercase letters, numbers and inner hyphens; `admin`, `api`,
-`demo`, `e` and `sde` are reserved. Add a client in the database's console in the
-Cloudflare dashboard:
-
-```sql
-INSERT INTO clients (code, name, website_url) VALUES ('acme', 'Acme', 'https://acme.example/');
-```
-
-`view` can be `'desktop'` (default) or `'mobile'`. To stop a link, set its status
-rather than deleting it, so a printed code is never given to someone else:
-
-```sql
-UPDATE clients SET status = 'paused', updated_at = datetime('now') WHERE code = 'acme';
-```
+`demo`, `e` and `sde` are reserved.
 
 The client's website must allow being shown in a frame, and needs the
 [hand control script](#hand-controls-on-your-own-website) for gestures.
 
-`npm run dev` has no server. To see the client screens there, open
-`http://localhost:5173/tests/ar-test.html?path=/e/acme&api=active&bypassDeviceCheck=1`
-(`api` can also be `paused`, `missing` or `failed`).
+## Admin panel
+
+`/admin` lists the clients. For each one it shows the link and its QR code (to
+download as PNG or SVG) and lets you:
+
+- **Add or edit** the name, website and view (desktop or mobile). The code cannot be
+  changed afterwards, because printed QR codes carry it.
+- **Test website:** whether the site allows being shown in the app, and whether the
+  hand control script answers. A failed test does not prevent saving.
+- **Pause or resume** the link. Clients are never deleted, so a printed code is never
+  given to someone else.
+
+### Admin login
+
+There is one password and no other account. Until it is set, nobody can sign in.
+
+1. In the Cloudflare dashboard, open the Worker, then **Settings → Variables and
+   Secrets → Add**.
+2. Choose the type **Secret**, name it `ADMIN_PASSWORD`, enter the password and
+   deploy. It needs at least 12 characters; use a long random one from a password
+   manager, and never put it in a file of this project.
+3. Open `/admin` and sign in.
+
+- A sign-in lasts 7 days, or until **Sign out**. Changing the secret ends every
+  sign-in, so change it if a device is lost.
+- Five wrong tries from one address, or 100 in all, stop further tries for up to 15
+  minutes, even with the right password.
+- The browser holds a random value that scripts cannot read; the database holds only
+  its fingerprint.
+- Forgotten password: set the secret again.
 
 ## Contact and brand
 
@@ -208,11 +232,13 @@ dashboard, create a Worker from the GitHub repository with:
 
 Before the first deployment, create a D1 database named `sde-ar`, run the files in
 [`migrations/`](migrations) in its console, and put its ID in
-[`wrangler.jsonc`](wrangler.jsonc).
+[`wrangler.jsonc`](wrangler.jsonc). When an update adds a file there, run it before
+publishing that update.
 
 Every push to that branch then builds and publishes the app.
 [`wrangler.jsonc`](wrangler.jsonc) sends unknown paths to the app, and
-[`public/_headers`](public/_headers) sets the response headers.
+[`public/_headers`](public/_headers) sets the response headers. Then set up the
+[admin login](#admin-login).
 
 Elsewhere, serve `dist/` (from `npm run build`) over HTTPS and send every unknown path
 to `index.html`.
@@ -359,6 +385,9 @@ the debug panel when judging smoothness: it also costs a little.
 | `src/ar`           | Coordinate mapping, WebXR anchoring, screen overlay fallback |
 | `src/website`      | The website window, framed websites and the demo shop        |
 | `src/pages`        | Routes and the experience that wires everything together     |
+| `src/pages/admin`  | The admin panel                                              |
+| `src/shared`       | Rules for client details, used by the app and the server     |
+| `worker`           | The server: client links, admin changes and signing in       |
 
 Hand tracking never touches the website: it publishes landmarks, which become pointer
 states, which the click and scroll controllers apply through ordinary DOM events. Those
@@ -371,6 +400,9 @@ Camera images are processed on the phone and not uploaded. MediaPipe tries to se
 usage metrics to Google; the app blocks this in
 [`handWorker.ts`](src/hand/handWorker.ts) and with the `connect-src 'self'` policy in
 [`index.html`](index.html). A "blocked" console message about once a minute is expected.
+
+To limit guessing, the server stores the network address of recent admin sign-in
+tries; entries older than 15 minutes are removed at the next try.
 
 ## Troubleshooting
 

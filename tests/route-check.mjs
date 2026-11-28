@@ -19,6 +19,7 @@ for (const path of ['/', '/e/sde', '/e/sde/']) {
   const route = resolveRoute(path)
   check(`${path} is SDE Code`, route.kind === 'experience' && route.experience.id === 'sde' && route.experience.siteUrl.startsWith('https://'))
 }
+check('the admin panel', resolveRoute('/admin').kind === 'admin' && resolveRoute('/admin/').kind === 'admin')
 check('the home experience lives at the root', experiencePath('sde') === '/')
 check('others live under /e/', experiencePath('demo') === '/e/demo')
 check('contact opens an email with a subject', contactLink('a@example.com') === 'mailto:a@example.com?subject=AR%20experience%20for%20my%20website')
@@ -33,7 +34,7 @@ for (const path of ['/e/acme', '/e/acme/', '/e/my-shop-2', '/e/constructor']) {
   const route = resolveRoute(path)
   check(`${path} is a client's link`, route.kind === 'client' && path.startsWith(`/e/${route.code}`), route.kind)
 }
-for (const path of ['/e/Demo', '/e/', '/e', '/e/demo/extra', '/e/__proto__', '/e/toString', '/e/a', '/e/-acme', '/e/acme-', '/e/admin', '/e/api', '/e/ac%20me', `/e/${'a'.repeat(41)}`, '/about', '/demo', '/admin']) {
+for (const path of ['/e/Demo', '/e/', '/e', '/e/demo/extra', '/e/__proto__', '/e/toString', '/e/a', '/e/-acme', '/e/acme-', '/e/admin', '/e/api', '/e/ac%20me', `/e/${'a'.repeat(41)}`, '/about', '/demo', '/administrator', '/admin/other']) {
   check(`${path} is not found`, resolveRoute(path).kind === 'not-found', resolveRoute(path).kind)
 }
 

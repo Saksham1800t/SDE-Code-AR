@@ -5,9 +5,78 @@
 //   ua=<text>   pretend to be that browser, to see the screens for other devices
 //   api=active|paused|missing|failed   what the server says about a client link;
 //               open one with path=/e/acme
+//   admin=ok|empty|signed-out|not-set-up   a stand-in admin server, with path=/admin
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three'
+import { checkDetails, codeProblem } from '../src/shared/admin.ts'
 
 const options = new URLSearchParams(location.search)
+if (options.has('admin')) {
+  const mode = options.get('admin')
+  const client = (code, name, siteUrl, status = 'active') => ({ code, name, siteUrl, view: 'desktop', status })
+  const clients =
+    mode === 'empty'
+      ? []
+      : [
+          client('acme', 'Acme Studio', 'https://acme.example/'),
+          client('blue-bakery', 'Blue Bakery', 'https://bluebakery.example/', 'paused'),
+          client('test', 'Test Client', 'https://sde-code-web.vercel.app/'),
+        ]
+  const passOn = window.fetch.bind(window)
+  // The stand-in server's only password. The real one is a secret in Cloudflare.
+  const password = 'harness-only-password'
+  let signedIn = mode !== 'signed-out'
+  let wrongTries = 0
+  const refuse = (error, status) => Response.json({ error }, { status })
+  window.adminCalls = []
+  window.fetch = async (input, init = {}) => {
+    const path = String(input)
+    if (!path.startsWith('/admin/api/')) return passOn(input, init)
+    const method = init.method ?? 'GET'
+    const body = init.body ? JSON.parse(init.body) : null
+    window.adminCalls.push({ method, path })
+    if (mode === 'not-set-up') return refuse('not-set-up', 503)
+    if (path.endsWith('/sign-in')) {
+      if (wrongTries >= 5) return refuse('too-many-tries', 429)
+      signedIn = body.password === password
+      wrongTries = signedIn ? 0 : wrongTries + 1
+      return signedIn ? Response.json({ signedIn }) : refuse('wrong-password', 401)
+    }
+    if (path.endsWith('/sign-out')) {
+      signedIn = false
+      return Response.json({ signedIn })
+    }
+    if (!signedIn) return refuse('signed-out', 401)
+    if (path.endsWith('/check')) {
+      return Response.json(
+        body.siteUrl.includes('closed')
+          ? { frame: 'refused', reason: 'It sends X-Frame-Options, which forbids it.' }
+          : { frame: 'allowed' },
+      )
+    }
+    const code = path.split('/')[4]
+    if (method === 'GET') return Response.json({ clients })
+    if (method === 'POST') {
+      if (clients.some((c) => c.code === body.code)) {
+        return Response.json({ problems: { code: 'This link is already used' } }, { status: 409 })
+      }
+      // Checked and completed by the same rules as the real server.
+      const checked = checkDetails(body, location.origin)
+      const wrong = codeProblem(body.code)
+      if (!checked.details || wrong) {
+        const problems = { ...checked.problems, ...(wrong && { code: wrong }) }
+        return Response.json({ problems }, { status: 400 })
+      }
+      const added = { ...checked.details, code: body.code, status: 'active' }
+      clients.push(added)
+      return Response.json({ client: added }, { status: 201 })
+    }
+    const found = clients.find((c) => c.code === code)
+    const checked = checkDetails({ ...found, ...body }, location.origin)
+    if (!checked.details) return Response.json({ problems: checked.problems }, { status: 400 })
+    Object.assign(found, body, checked.details)
+    return Response.json({ client: found })
+  }
+}
 if (options.has('api')) {
   const answers = {
     active: [200, { status: 'active', name: 'Acme Studio', siteUrl: 'https://sde-code-web.vercel.app/', view: 'desktop' }],
