@@ -13,6 +13,8 @@ const { readDesign, checkDesign, imageType, IMAGE_LIMITS } = await load('/src/sh
 const { readClientReply } = await load('/src/shared/clients.ts')
 const { clientExperience } = await load('/src/config/experiences.ts')
 const { contrast, textOn, readableOn } = await load('/src/utils/colour.ts')
+const { readLink, linkHref } = await load('/src/shared/links.ts')
+const { pageContact, opensBeside } = await load('/src/components/pageWords.ts')
 
 let passed = 0
 let failed = 0
@@ -45,6 +47,82 @@ check('colours are written in one way', readDesign({ accent: '#2457FF' }).accent
 check('text is one tidy line', readDesign({ displayName: '  Blue\n\tBakery  ' }).displayName === 'Blue Bakery')
 check('cleared settings save as the usual look', same(checkDesign({ displayName: '', hideTagline: false, tagline: '   ' }).design ?? null, {}) || same(checkDesign({ displayName: '', hideTagline: false }).design, {}))
 check('a design must be an object', ['x', 4, [], null].every((value) => 'problem' in checkDesign(value)))
+
+// ── Words and buttons ──────────────────────────────────────────────────────
+const words = {
+  welcome: 'Hello there',
+  buttonText: 'See our menu',
+  links: [{ kind: 'call', value: '+442079460000', label: 'Ring us' }, { kind: 'menu', value: 'https://acme.example/menu' }],
+  hideGestures: true,
+  captions: { point: 'to look', scroll: 'to move' },
+  hideContact: true,
+  contactText: 'Talk to us',
+  contactButton: 'Write',
+  contactTo: { kind: 'email', value: 'hello@acme.example' },
+  hideBadge: true,
+}
+check('keeps the words and buttons', same(readDesign(words), words), JSON.stringify(readDesign(words)))
+const value = (kind, text) => readLink({ kind, value: text })?.value
+for (const [kind, text, stored] of [
+  ['call', ' +44 (20) 7946-0000 ', '+442079460000'],
+  ['call', '112', '112'],
+  ['whatsapp', '+44 20 7946 0000', '442079460000'],
+  ['whatsapp', '0044 20 7946 0000', '442079460000'],
+  ['email', ' hello@acme.example ', 'hello@acme.example'],
+  ['menu', 'acme.example/menu', 'https://acme.example/menu'],
+  ['social', 'HTTPS://Social.example/Acme?x=1', 'https://social.example/Acme?x=1'],
+  ['directions', 'https://maps.example/?q=1,2', 'https://maps.example/?q=1,2'],
+]) {
+  check(`${kind}: accepts ${text.trim()}`, value(kind, text) === stored, value(kind, text))
+}
+for (const [kind, text] of [
+  ['call', 'ring me'],
+  ['call', '12'],
+  ['whatsapp', '020 7946 0000'],
+  ['email', 'hello@acme'],
+  ['email', 'a@acme.example?subject=x&bcc=b@evil.example'],
+  ['email', 'a@acme.example,b@evil.example'],
+  ['website', 'http://acme.example'],
+  ['website', 'javascript:alert(1)'],
+  ['website', 'data:text/html,x'],
+  ['website', 'intent://acme.example#Intent;end'],
+  ['website', 'https://acme.example@evil.example'],
+  ['website', 'localhost'],
+  ['website', 'two words.example'],
+  ['website', `https://acme.example/${'x'.repeat(600)}`],
+  ['website', ''],
+]) {
+  check(`${kind}: refuses ${text.slice(0, 40) || 'nothing'}`, value(kind, text) === undefined, value(kind, text))
+}
+check('refuses an unknown kind of button', !readLink({ kind: 'script', value: 'https://a.example' }))
+check('buttons lead where they say', same(words.links.concat({ kind: 'whatsapp', value: '442079460000' }, words.contactTo).map(linkHref), ['tel:+442079460000', 'https://acme.example/menu', 'https://wa.me/442079460000', 'mailto:hello@acme.example']))
+const site = { kind: 'website', value: 'https://acme.example/' }
+check('leaves out unusable buttons when reading', readDesign({ links: [site, { kind: 'call', value: 'x' }, 7] }).links.length === 1)
+check('keeps at most six buttons', readDesign({ links: Array(9).fill(site) }).links.length === 6)
+for (const [name, design, about] of [
+  ['an unusable button', { links: [site, { kind: 'call', value: 'x' }] }, 'Extra button 2: Enter a phone number'],
+  ['an empty button', { links: [{ kind: 'email', value: '' }] }, 'Extra button 1: Enter an email address'],
+  ['seven buttons', { links: Array(7).fill(site) }, 'at most 6'],
+  ['buttons that are no list', { links: 'x' }, 'could not be read'],
+  ['an unusable contact', { contactTo: { kind: 'whatsapp', value: '0' } }, 'Contact card'],
+  ['a menu as the contact', { contactTo: { kind: 'menu', value: 'https://a.example' } }, 'Contact card'],
+  ['a long welcome', { welcome: 'x'.repeat(161) }, 'welcome'],
+  ['a long button', { buttonText: 'x'.repeat(31) }, 'buttonText'],
+  ['a long caption', { captions: { point: 'to look', pinch: 'x'.repeat(25) } }, 'captions'],
+]) {
+  const result = checkDesign(design)
+  check(`will not save ${name}`, result.problem?.includes(about), JSON.stringify(result))
+}
+check('empty words and lists are the usual page', same(checkDesign({ welcome: ' ', links: [], captions: { point: '' }, hideBadge: false, contactTo: undefined }).design, {}))
+
+const usual = pageContact({ title: 'Acme', design: {} })
+check('contact: ours unless changed', usual.href.startsWith('mailto:') && usual.text === 'Want your website to work like this?' && usual.button === 'Contact us')
+const theirs = pageContact({ title: 'Acme', design: { contactTo: { kind: 'call', value: '112' } } })
+check('contact: the client’s when set', theirs.href === 'tel:112' && theirs.text === 'Get in touch with Acme')
+check('contact: reworded', pageContact({ title: 'Acme', design: { contactText: 'Hi', contactButton: 'Go' } }).button === 'Go')
+check('contact: hidden', pageContact({ title: 'Acme', design: { hideContact: true } }) === null)
+check('contact: ours where there is no client', pageContact().href === usual.href)
+check('only web pages open beside', same(opensBeside('tel:112'), {}) && opensBeside('https://a.example').rel === 'noopener noreferrer')
 
 // ── Colours ────────────────────────────────────────────────────────────────
 check('black on white stands out most', Math.round(contrast('#000000', '#ffffff')) === 21 && contrast('#777777', '#777777') === 1)
@@ -128,6 +206,11 @@ for (const path of ['/api/e/nobody/logo', '/api/e/acme/secret', '/api/e/ACME/log
   check(`no picture at ${path}`, (await call('GET', path)).status === 404)
 }
 check('pictures cannot be written there', (await call('POST', '/api/e/acme/logo', { body: {} })).status === 405)
+
+const spoken = await save({ design: words })
+check('saves words and buttons', spoken.status === 200 && same((await visit()).design, words), JSON.stringify(spoken))
+const unusable = await save({ design: { links: [{ kind: 'website', value: 'javascript:alert(1)' }] } })
+check('the server refuses an unusable button', unusable.status === 400 && unusable.problems.design.startsWith('Extra button 1') && same((await visit()).design, words))
 
 answer = await save({ design: { theme: 'dark' } })
 check('pictures not mentioned stay', answer.client.images.logo === first && stored() === 'logo,picture' && answer.client.design.accent === undefined)

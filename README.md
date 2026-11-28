@@ -126,14 +126,24 @@ changes for visitors until **Save**.
 | Background | Glow, solid, or a picture (resized to 1440 pixels, at most 450 kB)      |
 | Font       | Modern, classic or technical, from the fonts on the visitor's device    |
 | Layout     | Centred, logo on the left, or a banner (phones only)                    |
+| Welcome    | A short message under the name                                          |
+| Buttons    | The words on **Open in AR**; up to 6 more to call, message or open a page |
+| Gestures   | Show or hide the three pictures, and change their captions              |
+| Contact    | Reword or hide the card, or make it reach the client instead of us      |
+| Badge      | Show or hide "Powered by SDE View"                                      |
+
+The welcome message, buttons and gestures are on the phone pages; the computer screen's
+contact button follows the contact card. Extra buttons take a phone number, an email
+address or an `https` address, and nothing else can be linked to.
 
 The browser tab takes the name and logo. The design is stored in the database
 (`clients.design` and `client_images`, added by
 [`0003_design.sql`](migrations/0003_design.sql)); a client without one has the usual
 look. Only these settings can be stored: no markup, styles or scripts. Pictures are
 redrawn in the browser before upload and checked by their contents on the server, and
-anyone who knows a client's link can fetch them. The AR view, the paused page and the
-wording of buttons cannot be changed yet.
+anyone who knows a client's link can fetch them and read the design, including any
+numbers and addresses in it. The AR view, its badge, the paused page and the computer
+screen's other wording cannot be changed yet.
 
 ### Admin login
 

@@ -1,6 +1,5 @@
 import { QUERY_FLAG_DEBUG } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
-import { contactLink } from '../utils/contactLink'
 import { isHandheld, type SupportIssue } from '../utils/deviceSupport'
 import { hasQueryFlag } from '../utils/queryFlags'
 import { experiencePath } from '../utils/routes'
@@ -8,7 +7,9 @@ import { buildShareUrl } from '../utils/shareUrl'
 import { Brand } from './Brand'
 import { BrandMark } from './BrandMark'
 import { ContactCard } from './ContactCard'
+import { LinkButtons } from './LinkButtons'
 import { pageLook } from './pageLook'
+import { opensBeside, pageContact } from './pageWords'
 import { QrCode } from './QrCode'
 import styles from './Screen.module.css'
 
@@ -50,6 +51,7 @@ export function ComputerScreen({
     experiencePath(experience.id),
     hasQueryFlag(QUERY_FLAG_DEBUG),
   )
+  const contact = pageContact(experience)
   return (
     <main
       className={`${styles.screen} ${styles.branded}`}
@@ -70,9 +72,16 @@ export function ComputerScreen({
             <a className={styles.primary} href={websiteUrl} data-pick="accent">
               Visit website
             </a>
-            <a className={styles.secondary} href={contactLink()}>
-              Contact us
-            </a>
+            {contact && (
+              <a
+                className={styles.secondary}
+                href={contact.href}
+                {...opensBeside(contact.href)}
+                data-pick="contact"
+              >
+                {contact.button}
+              </a>
+            )}
           </div>
           <p className={styles.hint}>
             Already on Android? Turn off “Desktop site” in the Chrome menu.
@@ -124,7 +133,8 @@ export function UnsupportedBrowser({ issue, experience, websiteUrl }: Unsupporte
         Visit website
       </a>
       {issue !== 'not-android' && <p className={styles.url}>{window.location.href}</p>}
-      <ContactCard />
+      <LinkButtons links={experience.design?.links} />
+      <ContactCard experience={experience} />
     </main>
   )
 }

@@ -3,6 +3,15 @@
  * the app and the server, so it must not depend on anything that exists on only one side.
  * Only these fields are ever kept: no markup, styles or scripts can be stored.
  */
+import {
+  CONTACT_KINDS,
+  LINK_KINDS,
+  LINK_TYPES,
+  MAX_LINKS,
+  readLink,
+  type PageLink,
+} from './links'
+import { line, oneOf } from './text'
 
 export const THEMES = ['dark', 'light'] as const
 export const BACKGROUNDS = ['glow', 'solid', 'picture'] as const
@@ -15,8 +24,17 @@ export type Background = (typeof BACKGROUNDS)[number]
 export type Font = (typeof FONTS)[number]
 export type Layout = (typeof LAYOUTS)[number]
 
+/** The gestures shown on the start screen. */
+export const GESTURE_IDS = ['point', 'pinch', 'scroll'] as const
+export type GestureId = (typeof GESTURE_IDS)[number]
+
 export const MAX_DISPLAY_NAME_LENGTH = 60
 export const MAX_TAGLINE_LENGTH = 80
+export const MAX_WELCOME_LENGTH = 160
+export const MAX_BUTTON_LENGTH = 30
+export const MAX_CAPTION_LENGTH = 24
+export const MAX_CONTACT_TEXT_LENGTH = 80
+export const MAX_CONTACT_BUTTON_LENGTH = 24
 
 /** Anything not given keeps the usual look. */
 export interface Design {
@@ -30,6 +48,22 @@ export interface Design {
   background?: Background
   font?: Font
   layout?: Layout
+  /** A few words for visitors, under the name. */
+  welcome?: string
+  /** The words on the button that starts AR. */
+  buttonText?: string
+  /** Extra buttons under it. */
+  links?: PageLink[]
+  hideGestures?: boolean
+  /** The words under the gesture pictures. */
+  captions?: Partial<Record<GestureId, string>>
+  hideContact?: boolean
+  contactText?: string
+  contactButton?: string
+  /** Who the contact card reaches, if not us. */
+  contactTo?: PageLink
+  /** Hides "Powered by SDE View" on the client's pages. */
+  hideBadge?: boolean
 }
 
 export const IMAGE_KINDS = ['logo', 'picture'] as const
@@ -48,14 +82,22 @@ export type ImageVersions = Partial<Record<ImageKind, string>>
 
 const COLOUR = /^#[0-9a-f]{6}$/
 
-const oneOf = <T extends string>(choices: readonly T[], value: unknown): T | undefined =>
-  choices.find((choice) => choice === value)
+const shown = (value: unknown) => (value === true ? true : undefined)
 
-const line = (value: unknown, length: number): string | undefined => {
-  if (typeof value !== 'string') return undefined
-  // One line of ordinary text: no line breaks or other control characters.
-  const tidy = value.replace(/\p{Cc}+/gu, ' ').trim()
-  return tidy && tidy.length <= length ? tidy : undefined
+function readLinks(value: unknown): PageLink[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const links = value.map((link) => readLink(link)).filter((link) => link !== undefined)
+  return links.length ? links.slice(0, MAX_LINKS) : undefined
+}
+
+function readCaptions(value: unknown): Design['captions'] {
+  const given = (value ?? {}) as Record<string, unknown>
+  const captions: Design['captions'] = {}
+  for (const id of GESTURE_IDS) {
+    const caption = line(given[id], MAX_CAPTION_LENGTH)
+    if (caption) captions[id] = caption
+  }
+  return Object.keys(captions).length ? captions : undefined
 }
 
 /** The usable parts of a design from the database or the network. */
@@ -65,7 +107,7 @@ export function readDesign(value: unknown): Design {
   const design: Design = {
     displayName: line(given.displayName, MAX_DISPLAY_NAME_LENGTH),
     tagline: line(given.tagline, MAX_TAGLINE_LENGTH),
-    hideTagline: given.hideTagline === true ? true : undefined,
+    hideTagline: shown(given.hideTagline),
     accent:
       typeof given.accent === 'string' && COLOUR.test(given.accent.toLowerCase())
         ? given.accent.toLowerCase()
@@ -74,8 +116,44 @@ export function readDesign(value: unknown): Design {
     background: oneOf(BACKGROUNDS, given.background),
     font: oneOf(FONTS, given.font),
     layout: oneOf(LAYOUTS, given.layout),
+    welcome: line(given.welcome, MAX_WELCOME_LENGTH),
+    buttonText: line(given.buttonText, MAX_BUTTON_LENGTH),
+    links: readLinks(given.links),
+    hideGestures: shown(given.hideGestures),
+    captions: readCaptions(given.captions),
+    hideContact: shown(given.hideContact),
+    contactText: line(given.contactText, MAX_CONTACT_TEXT_LENGTH),
+    contactButton: line(given.contactButton, MAX_CONTACT_BUTTON_LENGTH),
+    contactTo: readLink(given.contactTo, CONTACT_KINDS),
+    hideBadge: shown(given.hideBadge),
   }
   return Object.fromEntries(Object.entries(design).filter(([, part]) => part !== undefined))
+}
+
+/** Empty text, "off" and empty lists simply mean the usual look. */
+const nothing = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  value === false ||
+  (typeof value === 'string' && !value.trim()) ||
+  (typeof value === 'object' && Object.values(value).every(nothing))
+
+/** What is wrong with the extra buttons, naming the first one that cannot be used. */
+export function linksProblem(value: unknown): string | null {
+  if (nothing(value)) return null
+  if (!Array.isArray(value)) return 'The extra buttons could not be read'
+  if (value.length > MAX_LINKS) return `Use at most ${MAX_LINKS} extra buttons`
+  const at = value.findIndex((link) => !readLink(link))
+  if (at < 0) return null
+  const kind = oneOf(LINK_KINDS, (value[at] as Partial<PageLink> | null)?.kind)
+  return `Extra button ${at + 1}: ${kind ? LINK_TYPES[kind].problem : 'choose what it does'}`
+}
+
+/** What is wrong with who the contact card reaches. */
+export function contactProblem(value: unknown): string | null {
+  if (value === undefined || value === null || readLink(value, CONTACT_KINDS)) return null
+  const kind = oneOf(CONTACT_KINDS, (value as Partial<PageLink>).kind)
+  return `Contact card: ${kind ? LINK_TYPES[kind].problem : 'choose how to be contacted'}`
 }
 
 /** A design to be saved, or what is wrong with it: nothing is quietly dropped. */
@@ -83,11 +161,17 @@ export function checkDesign(value: unknown): { design: Design } | { problem: str
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return { problem: 'The design could not be read' }
   }
+  const given = value as Record<string, unknown>
+  const problem = linksProblem(given.links) ?? contactProblem(given.contactTo)
+  if (problem) return { problem }
   const design = readDesign(value)
   for (const [key, part] of Object.entries(value)) {
-    // Empty text and "off" simply mean the usual look.
-    if (part === '' || part === false || part === undefined || part === null) continue
-    if (!(key in design)) return { problem: `This setting is not valid: ${key}` }
+    if (!nothing(part) && !(key in design)) return { problem: `This setting is not valid: ${key}` }
+  }
+  for (const [id, caption] of Object.entries((given.captions ?? {}) as object)) {
+    if (!nothing(caption) && !design.captions?.[id as GestureId]) {
+      return { problem: `This setting is not valid: captions` }
+    }
   }
   return { design }
 }

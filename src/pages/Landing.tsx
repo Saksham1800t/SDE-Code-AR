@@ -1,17 +1,12 @@
 import { useEffect } from 'react'
 import { Brand } from '../components/Brand'
 import { ContactCard } from '../components/ContactCard'
+import { LinkButtons } from '../components/LinkButtons'
 import { pageLook } from '../components/pageLook'
+import { GESTURES, START_BUTTON } from '../components/pageWords'
 import styles from '../components/Screen.module.css'
 import type { ExperienceDefinition } from '../config/experiences'
 import { HandTracker } from '../hand/HandTracker'
-
-// The front page's pictures of the app's own 3D hand.
-const GESTURES = [
-  ['/home/hand-point.webp', 'Point', 'to highlight'],
-  ['/home/hand-pinch.webp', 'Pinch', 'to click'],
-  ['/home/hand-scroll.webp', 'Two fingers', 'to scroll'],
-]
 
 interface LandingProps {
   experience: ExperienceDefinition
@@ -39,21 +34,24 @@ export function Landing({ experience, onStart, preview }: LandingProps) {
       data-pick="background"
     >
       <Brand experience={experience} />
-      <button type="button" className={styles.primary} onClick={onStart} data-pick="accent">
-        Open in AR
+      <button type="button" className={styles.primary} onClick={onStart} data-pick="button">
+        {experience.design?.buttonText ?? START_BUTTON}
       </button>
-      <ul className={styles.gestures}>
-        {GESTURES.map(([picture, gesture, result]) => (
-          <li key={gesture}>
-            {/* The words below say what the picture shows. */}
-            <img src={picture} alt="" width="660" height="540" />
-            <p>
-              <strong>{gesture}</strong> {result}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <ContactCard />
+      <LinkButtons links={experience.design?.links} />
+      {!experience.design?.hideGestures && (
+        <ul className={styles.gestures} data-pick="gestures">
+          {GESTURES.map(({ id, picture, title, caption }) => (
+            <li key={id}>
+              {/* The words below say what the picture shows. */}
+              <img src={picture} alt="" width="660" height="540" />
+              <p>
+                <strong>{title}</strong> {experience.design?.captions?.[id] ?? caption}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ContactCard experience={experience} />
       <p className={styles.hint}>Your camera video stays on your phone.</p>
     </main>
   )

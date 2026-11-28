@@ -4,7 +4,9 @@ import { presentClient } from '../../../config/experiences'
 import type { Client } from '../../../shared/admin'
 import {
   clientImagePath,
+  contactProblem,
   IMAGE_KINDS,
+  linksProblem,
   readDesign,
   type Design,
   type ImageKind,
@@ -15,6 +17,7 @@ import admin from '../Admin.module.css'
 import { BrandPanel } from './BrandPanel'
 import { PreviewFrame } from './PreviewFrame'
 import styles from './Studio.module.css'
+import { TextPanel } from './TextPanel'
 
 const SCREENS = {
   phone: { label: 'Phone', width: 360, height: 740 },
@@ -24,13 +27,21 @@ type Screen = keyof typeof SCREENS
 /** The width of the rim in `Studio.module.css`, with a little air. */
 const RIM_PX = 8
 
-/** The field that edits each part of the preview. */
-const FIELDS: Record<string, string> = {
-  logo: 'logo',
-  name: 'name',
-  tagline: 'tagline',
-  accent: 'accent',
-  background: 'background',
+type Section = 'Brand' | 'Text'
+
+/** Which section edits each part of the preview. The part's name is its field's. */
+const PARTS: Record<string, Section> = {
+  logo: 'Brand',
+  name: 'Brand',
+  tagline: 'Brand',
+  accent: 'Brand',
+  background: 'Brand',
+  welcome: 'Text',
+  button: 'Text',
+  links: 'Text',
+  gestures: 'Text',
+  contact: 'Text',
+  badge: 'Text',
 }
 
 const icon = (path: ReactNode) => (
@@ -40,13 +51,25 @@ const icon = (path: ReactNode) => (
 )
 const SECTIONS = [
   { name: 'Brand', ready: true, icon: icon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5h.01M8 12h.01M16 12h.01" /></>) },
-  { name: 'Text', ready: false, icon: icon(<path d="M5 6h14M5 11h14M5 16h9" />) },
+  { name: 'Text', ready: true, icon: icon(<path d="M5 6h14M5 11h14M5 16h9" />) },
   { name: 'Computer', ready: false, icon: icon(<><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></>) },
   { name: 'AR', ready: false, icon: icon(<><path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" /><path d="M4 8l8 4.5L20 8M12 12.5v8" /></>) },
 ]
 
-/** The same design always written the same way, so that two can be compared. */
-const written = (design: Design) => JSON.stringify(Object.entries(readDesign(design)).sort())
+/** A design without what means the usual look, its parts always in the same order. */
+function tidy(value: unknown): unknown {
+  if (value === '' || value === false) return undefined
+  if (typeof value !== 'object' || value === null) return value
+  const parts = Object.entries(value)
+    .map(([key, part]) => [key, tidy(part)] as const)
+    .filter(([, part]) => part !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b))
+  if (!parts.length) return undefined
+  return Array.isArray(value) ? parts.map(([, part]) => part) : Object.fromEntries(parts)
+}
+
+/** Written so that two designs can be compared. */
+const written = (design: Design) => JSON.stringify(tidy(design) ?? {})
 
 /** How large a screen can be drawn in the room there is. */
 function useScale(screen: Screen) {
@@ -78,7 +101,9 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
   /** Pictures saved since the editor opened, kept to show without loading them again. */
   const [kept, setKept] = useState<Partial<Record<ImageKind, string>>>({})
   const [screen, setScreen] = useState<Screen>('phone')
-  const [picked, setPicked] = useState<string | null>(null)
+  const [section, setSection] = useState<Section>('Brand')
+  /** The part last clicked in the preview; a new object for every click. */
+  const [picked, setPicked] = useState<{ part: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const panel = useRef<HTMLElement>(null)
@@ -121,11 +146,19 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
   }
 
   const pick = (part: string) => {
-    setPicked(part)
-    const field = panel.current?.querySelector<HTMLElement>(`[data-field="${FIELDS[part]}"]`)
-    field?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-    field?.querySelector<HTMLElement>('input:not([hidden]), button')?.focus({ preventScroll: true })
+    setPicked({ part })
+    if (PARTS[part]) setSection(PARTS[part])
   }
+
+  // Goes to the clicked part's field, once its section is on screen.
+  useEffect(() => {
+    if (!picked) return
+    const field = panel.current?.querySelector<HTMLElement>(`[data-field="${picked.part}"]`)
+    field?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    field
+      ?.querySelector<HTMLElement>('input:not([hidden]), textarea, select, button')
+      ?.focus({ preventScroll: true })
+  }, [picked])
 
   const reset = () => {
     if (!window.confirm('Go back to the usual look? Nothing changes for visitors until you save.')) {
@@ -139,6 +172,13 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
   }
 
   const save = async () => {
+    // A button that cannot work would otherwise be left out without a word.
+    const problem = linksProblem(design.links) ?? contactProblem(design.contactTo)
+    if (problem) {
+      setSection('Text')
+      setMessage(problem)
+      return
+    }
     setSaving(true)
     setMessage(null)
     const result = await saveDesign(client.code, readDesign(design), changes)
@@ -190,16 +230,17 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
 
       <div className={styles.body}>
         <nav className={styles.rail} aria-label="Sections">
-          {SECTIONS.map((section) => (
+          {SECTIONS.map(({ name, ready, icon: drawing }) => (
             <button
-              key={section.name}
+              key={name}
               type="button"
-              aria-current={section.ready}
-              disabled={!section.ready}
+              aria-current={name === section}
+              disabled={!ready}
+              onClick={() => setSection(name as Section)}
             >
-              {section.icon}
-              <span>{section.name}</span>
-              {!section.ready && <small>Soon</small>}
+              {drawing}
+              <span>{name}</span>
+              {!ready && <small>Soon</small>}
             </button>
           ))}
         </nav>
@@ -225,7 +266,7 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
               width={SCREENS[screen].width}
               height={SCREENS[screen].height}
               scale={scale}
-              picked={picked}
+              picked={picked?.part ?? null}
               onPick={pick}
             >
               {screen === 'phone' ? (
@@ -239,15 +280,19 @@ export function DesignStudio({ client, onSaved, onClose, onError }: DesignStudio
         </section>
 
         <aside ref={panel} className={styles.panel}>
-          <h2>Brand</h2>
-          <BrandPanel
-            design={design}
-            usualName={client.name}
-            usualTagline={new URL(client.siteUrl).host}
-            pictures={pictures}
-            onChange={change}
-            onPicture={changePicture}
-          />
+          <h2>{section}</h2>
+          {section === 'Brand' ? (
+            <BrandPanel
+              design={design}
+              usualName={client.name}
+              usualTagline={new URL(client.siteUrl).host}
+              pictures={pictures}
+              onChange={change}
+              onPicture={changePicture}
+            />
+          ) : (
+            <TextPanel design={design} name={experience.title} onChange={change} />
+          )}
         </aside>
       </div>
     </div>

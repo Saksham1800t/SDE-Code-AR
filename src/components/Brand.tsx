@@ -20,9 +20,14 @@ export function Brand({ experience }: { experience: ExperienceDefinition }) {
           {experience.tagline}
         </p>
       )}
+      {experience.design?.welcome && (
+        <p className={styles.welcome} data-pick="welcome">
+          {experience.design.welcome}
+        </p>
+      )}
       {/* On a client's link, says whose service it is. */}
-      {!experience.ours && (
-        <p className={styles.powered}>
+      {!experience.ours && !experience.design?.hideBadge && (
+        <p className={styles.powered} data-pick="badge">
           <img src={BRAND_LOGO_URL} alt="" width="18" height="18" />
           {experience.watermark}
         </p>

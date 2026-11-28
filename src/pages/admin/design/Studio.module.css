@@ -200,6 +200,68 @@
   font-weight: 400;
 }
 
+/* Styled like the panel's own fields (see `Admin.module.css`). */
+.studio .field textarea,
+.studio .field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.studio .field textarea {
+  padding: 8px 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.studio .field select {
+  padding: 0 8px;
+}
+
+.studio .field textarea:focus-visible,
+.studio .field select:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 1px;
+}
+
+/* One extra button's settings, held together. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.studio .group button,
+.studio .add {
+  min-height: 32px;
+  font-size: 12.5px;
+}
+
+.studio .group button {
+  align-self: flex-end;
+}
+
+.studio .add {
+  border-style: dashed;
+}
+
+.caption {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
 .field small,
 .note {
   margin: 0;
