@@ -20,6 +20,7 @@
 /demo-site
   X-Robots-Tag: noindex
 
-# The build names these after their contents, so a new version gets a new name.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No long caching for the built files in /assets/, though their names change with their
+# contents: Cloudflare answers a missing one, as can happen during publishing, with the
+# app's page, which a browser would then keep in the file's place. Left as they are,
+# browsers ask each time whether a file has changed.

@@ -108,31 +108,5 @@ for (const [name, fetch] of [
 }
 check('app: rejects replies of the wrong shape', [null, 'x', {}, { status: 'paused' }, { status: 'other', name: 'A' }].every((v) => readClientReply(v) === null))
 
-// A built file that is gone. Cloudflare answers with the app's page, marked to be kept.
-const year = 'public, max-age=31536000, immutable'
-const asked = []
-const files = {
-  ...env,
-  ASSETS: {
-    fetch: async (request) => {
-      asked.push(request.headers.get('If-None-Match'))
-      return request.url.endsWith('/assets/app-1.js')
-        ? new Response('code', { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': year } })
-        : new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': year } })
-    },
-  },
-}
-let file = await call('/assets/gone-2.js', { headers: { 'If-None-Match': '"page"' } }, files)
-check('server: a missing built file is not found', file.status === 404 && !(await file.text()).includes('<!doctype'))
-check('server: and that answer is not kept', file.headers.get('cache-control') === 'no-store')
-check('server: nor answered with “unchanged”', asked.at(-1) === null)
-check('server: the same when only headers are asked for', (await call('/assets/gone-2.css', { method: 'HEAD' }, files)).status === 404)
-file = await call('/assets/app-1.js', {}, files)
-check('server: a file that is there is passed on as it is', file.status === 200 && (await file.text()) === 'code' && file.headers.get('cache-control') === year)
-for (const path of ['/admin', '/demo-site', '/assets']) {
-  file = await call(path, {}, files)
-  check(`server: ${path} is still the app's page`, file.status === 200 && (await file.text()) === '<!doctype html>')
-}
-
 console.log(`${passed}/${passed + failed} passed`)
 process.exit(failed ? 1 : 0)

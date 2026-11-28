@@ -49,6 +49,8 @@ for (const path of ['/admin', '/admin/*', '/e/*', '/demo-site']) {
   check(`${path} is kept out of search`, headers.includes(`\n${path}\n  X-Robots-Tag: noindex\n`))
 }
 check('the front page is not', !headers.includes('\n/\n'))
+// Cloudflare answers a missing file with the app's page, which must not be kept in its place.
+check('no file is kept without asking again', !/^\s+Cache-Control:.*(immutable|max-age=[1-9])/m.test(headers))
 
 // React marks the seams between pieces of text; readers see the text joined.
 const { html, data } = render()

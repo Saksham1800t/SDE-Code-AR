@@ -336,9 +336,8 @@ Before the first deployment, create a D1 database named `sde-ar`, run the files 
 publishing that update.
 
 Every push to that branch then builds and publishes the app.
-[`wrangler.jsonc`](wrangler.jsonc) sends unknown paths to the app, except that a missing
-file under `/assets/` is answered "not found", so that no browser keeps the app's page in
-its place. [`public/_headers`](public/_headers) sets the response headers. Then set up the
+[`wrangler.jsonc`](wrangler.jsonc) sends unknown paths to the app, and
+[`public/_headers`](public/_headers) sets the response headers. Then set up the
 [admin login](#admin-login).
 
 Elsewhere, serve `dist/` (from `npm run build`) over HTTPS and send every unknown path
