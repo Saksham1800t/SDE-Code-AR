@@ -8,6 +8,7 @@ import { ClientDetail } from './ClientDetail'
 import { ClientForm } from './ClientForm'
 import { ClientName } from './ClientName'
 import { DesignStudio } from './design/DesignStudio'
+import { ScriptGuide } from './ScriptGuide'
 import { SignIn } from './SignIn'
 
 const NOT_SET_UP = {
@@ -31,6 +32,7 @@ type View =
   | { kind: 'list' }
   | { kind: 'client' | 'edit' | 'design'; code: string }
   | { kind: 'add' }
+  | { kind: 'script' }
 
 const byName = (a: Client, b: Client) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.code.localeCompare(b.code)
@@ -160,6 +162,14 @@ export default function AdminPage() {
           <button type="button" className={styles.primary} onClick={() => setView({ kind: 'add' })}>
             + Add client
           </button>
+          <button
+            type="button"
+            aria-current={view.kind === 'script'}
+            className={styles.guide}
+            onClick={() => setView({ kind: 'script' })}
+          >
+            Website script setup
+          </button>
           <input
             type="search"
             placeholder="Search clients"
@@ -172,7 +182,7 @@ export default function AdminPage() {
               key={client.code}
               type="button"
               className={styles.item}
-              aria-current={view.kind !== 'add' && client.code === code}
+              aria-current={view.kind !== 'add' && view.kind !== 'script' && client.code === code}
               onClick={() => setView({ kind: 'client', code: client.code })}
             >
               <ClientName client={client} second={`/e/${client.code}`} />
@@ -196,7 +206,9 @@ export default function AdminPage() {
               That did not work. Try again.
             </p>
           )}
-          {view.kind === 'add' ? (
+          {view.kind === 'script' ? (
+            <ScriptGuide />
+          ) : view.kind === 'add' ? (
             <ClientForm onSaved={keep} onCancel={() => setView({ kind: 'list' })} onError={report} />
           ) : view.kind === 'edit' && chosen ? (
             <ClientForm
@@ -214,6 +226,7 @@ export default function AdminPage() {
               onChanged={keep}
               onEdit={() => setView({ kind: 'edit', code: chosen.code })}
               onDesign={() => setView({ kind: 'design', code: chosen.code })}
+              onSteps={() => setView({ kind: 'script' })}
               onError={report}
             />
           ) : (

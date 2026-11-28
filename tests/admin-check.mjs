@@ -1,7 +1,9 @@
 // Checks the admin side of the server on the real tables in SQLite: signing in with a
 // password, the limit on tries, managing clients, and reading websites' headers.
 import { readFileSync, readdirSync } from 'node:fs'
-import { runnerImport } from 'vite'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer, runnerImport } from 'vite'
 
 // Node's built-in SQLite is still marked experimental, and says so.
 process.emitWarning = () => {}
@@ -253,6 +255,27 @@ check('no code from nothing usable', suggestCode('!!') === '' && suggestCode('Ad
 check('long names give valid codes', suggestCode(`${'a'.repeat(39)} bc`) === 'a'.repeat(39))
 check('a website is completed', readWebsite('acme.example/shop', APP).url === 'https://acme.example/shop')
 check('a QR file is a picture of the right size', /^<svg [^>]*width="1024"/.test(qrSvgFile('https://a.example/e/x', 1024)))
+
+// ── The website script's setup steps ───────────────────────────────────────
+const steps = await load('/src/pages/admin/scriptSetup.ts')
+check('the script line names the app', steps.scriptLine(APP) === `<script src="${APP}/ar-bridge.js"></script>`)
+check('Astro is told to leave it alone', steps.astroLine(APP).startsWith('<script is:inline src='))
+const [header, value] = steps.frameHeader(APP).split(': ')
+check('the suggested header lets the app show a website', framingRefusal(new Headers({ [header]: value, 'X-Frame-Options': 'DENY' }), APP) === null)
+check('the script it names is published', readFileSync(new URL('../public/ar-bridge.js', import.meta.url), 'utf8').includes('ar-web-site'))
+// A server, not `runnerImport`: the panel's stylesheet has to be understood too.
+const server = await createServer({ logLevel: 'error', server: { middlewareMode: true, ws: false, watch: null } })
+const { ScriptGuide } = await server.ssrLoadModule('/src/pages/admin/ScriptGuide.tsx')
+const { TestResult } = await server.ssrLoadModule('/src/pages/admin/TestResult.tsx')
+globalThis.window = { location: { origin: APP, host: 'app.example' } }
+let html = renderToStaticMarkup(createElement(ScriptGuide))
+check('the guide has five steps and the line to copy', html.match(/<h3>/g).length === 5 && html.includes(`&lt;script src=&quot;${APP}/ar-bridge.js&quot;&gt;&lt;/script&gt;`) && html.includes('aria-label="Copy the script line"'))
+check('with the Astro, Next.js and header versions', html.includes('is:inline') && html.includes('next/script') && html.includes('frame-ancestors &#x27;self&#x27; https://app.example'))
+const silent = { phase: 'done', frame: { frame: 'allowed' }, hands: false }
+check('a silent website points to the steps', renderToStaticMarkup(createElement(TestResult, { test: silent, onSteps: () => {} })).includes('See all the steps'))
+check('but not where leaving would lose a form', !renderToStaticMarkup(createElement(TestResult, { test: silent })).includes('See all the steps'))
+delete globalThis.window
+await server.close()
 
 console.log(`${passed}/${passed + failed} passed`)
 process.exit(failed ? 1 : 0)

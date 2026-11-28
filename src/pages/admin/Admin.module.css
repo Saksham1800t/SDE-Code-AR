@@ -455,3 +455,116 @@
     text-align: left;
   }
 }
+
+/* The way to the website script's setup steps. */
+.page .guide[aria-current='true'] {
+  border-color: var(--color-action);
+  background: var(--color-chosen);
+}
+
+.page .steplink {
+  margin-top: 8px;
+}
+
+.intro h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.intro p,
+.limits {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* Numbered in black circles, as on the front page. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 38px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  content: counter(step);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.steps h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 26px;
+}
+
+.steps p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.steps p code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--color-chosen);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.steps details {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.steps summary {
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.steps details > :not(summary) {
+  margin: 0 12px 10px;
+}
+
+.copyable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-field);
+}
+
+.copyable code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

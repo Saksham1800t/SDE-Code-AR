@@ -1,10 +1,14 @@
 import styles from './Admin.module.css'
+import { scriptLine } from './scriptSetup'
 import type { SiteTest } from './useSiteTest'
 
-/** The line a website needs for hand controls. */
-const scriptLine = () => `<script src="${window.location.origin}/ar-bridge.js"></script>`
+interface TestResultProps {
+  test: SiteTest | null
+  /** Opens the setup steps, where that loses nothing. */
+  onSteps?: () => void
+}
 
-export function TestResult({ test }: { test: SiteTest | null }) {
+export function TestResult({ test, onSteps }: TestResultProps) {
   if (!test) return null
   if (test.phase === 'running') {
     return (
@@ -41,7 +45,12 @@ export function TestResult({ test }: { test: SiteTest | null }) {
       {hands === false && (
         <div className={`${styles.result} ${styles.bad}`}>
           ✗ Hand controls did not answer. Add this line to every page of the website:
-          <code className={styles.snippet}>{scriptLine()}</code>
+          <code className={styles.snippet}>{scriptLine(window.location.origin)}</code>
+          {onSteps && (
+            <button type="button" className={styles.steplink} onClick={onSteps}>
+              See all the steps
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -17,6 +17,8 @@ interface ClientDetailProps {
   onEdit: () => void
   /** Opens the page editor. */
   onDesign: () => void
+  /** Opens the steps for adding the hand controls. */
+  onSteps: () => void
   onError: (error: AdminError) => void
 }
 
@@ -30,7 +32,14 @@ function hostOf(address: string): string {
 }
 
 /** One client: its QR code and link, a test of its website, and pausing. */
-export function ClientDetail({ client, onChanged, onEdit, onDesign, onError }: ClientDetailProps) {
+export function ClientDetail({
+  client,
+  onChanged,
+  onEdit,
+  onDesign,
+  onSteps,
+  onError,
+}: ClientDetailProps) {
   const link = `${window.location.origin}${experiencePath(client.code)}`
   const file = `ar-qr-${client.code}`
   const { test, run } = useSiteTest()
@@ -101,7 +110,7 @@ export function ClientDetail({ client, onChanged, onEdit, onDesign, onError }: C
         </button>
       </div>
 
-      <TestResult test={test} />
+      <TestResult test={test} onSteps={onSteps} />
 
       <div className={styles.actions}>
         <button

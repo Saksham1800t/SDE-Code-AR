@@ -114,6 +114,9 @@ download as PNG or SVG) and lets you:
   given to someone else.
 - **Design page:** change how the client's pages look; see [below](#page-design).
 
+**Website script setup**, under **Add client**, shows the steps for adding the
+[hand controls](#hand-controls-on-your-own-website) to a website, with the lines to copy.
+
 ### Page design
 
 The editor shows the client's phone and computer screens, their paused and iPhone pages
