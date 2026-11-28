@@ -44,12 +44,14 @@
   width: 8px;
   height: 8px;
   background: var(--color-accent);
-  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 55%);
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 0 2.5px rgb(0 0 0 / 55%);
   transition: transform 110ms ease-out;
 }
 
 .cursor[data-mode='pinch'] .ring {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-light);
   transform: translate(-50%, -50%) scale(0.6);
 }
 
@@ -59,7 +61,7 @@
 
 .cursor[data-mode='scroll'] .ring {
   height: 60px;
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-light);
   border-radius: 18px;
 }
 

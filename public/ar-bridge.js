@@ -1,8 +1,8 @@
 /*
- * AR Web hand controls.
+ * SDE Code AR hand controls.
  *
  * Add this to a website so that visitors can point at it, click it and scroll it by
- * hand while it is shown inside the AR Web app. It does nothing anywhere else.
+ * hand while it is shown inside the SDE Code AR app. It does nothing anywhere else.
  *
  *   <script src="/ar-bridge.js" data-app-origin="https://your-ar-app.example"></script>
  *
@@ -67,7 +67,7 @@
       ring.setAttribute('aria-hidden', 'true')
       ring.style.cssText =
         'position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;' +
-        'border:3px solid #5eead4;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.45)'
+        'border:3px solid #a463f0;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.45)'
     }
     if (!ring.isConnected) document.documentElement.append(ring)
     const box = control.getBoundingClientRect()

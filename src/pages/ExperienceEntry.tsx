@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAR } from '../ar/useAR'
-import { QrModal } from '../components/QrModal'
 import { UnsupportedBrowser } from '../components/UnsupportedBrowser'
 import {
+  HOME_EXPERIENCE_ID,
   QUERY_FLAG_BYPASS_DEVICE_CHECK,
-  QUERY_FLAG_QR,
   QUERY_PARAM_SITE,
 } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
 import { findSupportIssue, readBrowserEnvironment } from '../utils/deviceSupport'
-import { rememberSite } from '../utils/lastSite'
-import { hasQueryFlag, queryParam, setQueryParam } from '../utils/queryFlags'
-import { experiencePath } from '../utils/routes'
+import { hasQueryFlag, queryParam } from '../utils/queryFlags'
 import { parseSiteAddress } from '../utils/siteAddress'
 import { ExternalSite } from '../website/ExternalSite'
 import { SITES } from '../website/siteRegistry'
@@ -19,102 +16,69 @@ import type { ViewMode } from '../website/viewMode'
 import { Experience } from './Experience'
 import { Landing } from './Landing'
 
-/** The website named by `?site=`, if it is one that may be shown. */
-function readSharedSite(): string | null {
+/**
+ * Another website to show instead, for testing: `?site=…` while developing. A built
+ * app ignores it, so nobody can present their own website under this app's name.
+ */
+function readTestSite(): string | null {
+  if (!import.meta.env.DEV) return null
   const value = queryParam(QUERY_PARAM_SITE)
   return value === null ? null : (parseSiteAddress(value, window.location.origin).url ?? null)
 }
 
-interface QrTarget {
-  /** Website the code should open, or null for the demo shop. */
-  site: string | null
-}
-
-/** `/e/:id`: the device gate, the landing screen and the running experience. */
+/** `/` and `/e/:id`: the device gate, the start screen and the running experience. */
 export function ExperienceEntry({ experience }: { experience: ExperienceDefinition }) {
   const [supportIssue] = useState(() =>
     findSupportIssue(readBrowserEnvironment(), hasQueryFlag(QUERY_FLAG_BYPASS_DEVICE_CHECK)),
   )
-  const [sharedSite, setSharedSite] = useState(readSharedSite)
-  /** While running: the website shown, null being the demo shop. */
-  const [running, setRunning] = useState<{ site: string | null } | null>(null)
-  const [qr, setQr] = useState<QrTarget | null>(() =>
-    hasQueryFlag(QUERY_FLAG_QR) ? { site: sharedSite } : null,
-  )
-  /** Layout of another website. The demo shop is designed for a phone-sized window. */
+  /** The website shown in a frame, or null for one that is part of this app. */
+  const [siteUrl] = useState(() => readTestSite() ?? experience.siteUrl ?? null)
+  const [running, setRunning] = useState(false)
+  /** Layout of a framed website. The demo shop is designed for a phone-sized window. */
   const [siteView, setSiteView] = useState<ViewMode>('desktop')
   // Held here so the Start button itself can open AR, which needs a tap.
   const surfaceRef = useRef<HTMLDivElement>(null)
   const ar = useAR(surfaceRef)
 
-  const title = sharedSite ? new URL(sharedSite).host : experience.title
-
   useEffect(() => {
-    document.title = experience.title
+    document.title =
+      experience.id === HOME_EXPERIENCE_ID ? `${experience.title} AR` : experience.title
   }, [experience])
 
-  const start = (site: string | null) => {
+  const start = () => {
     ar.enter() // AR where supported; otherwise the screen overlay is used
-    if (site) rememberSite(site)
-    // The address bar names what is shown, so reloading or sharing it keeps it.
-    setQueryParam(QUERY_PARAM_SITE, site)
-    setSharedSite(site)
-    setRunning({ site })
+    setRunning(true)
   }
 
   const exit = () => {
     ar.exit()
-    setRunning(null)
+    setRunning(false)
   }
 
   if (running) {
-    const DemoSite = SITES[experience.sitePath]
-    const external = running.site !== null
+    const LocalSite = experience.sitePath && SITES[experience.sitePath]
     const toggleView = () => setSiteView((view) => (view === 'desktop' ? 'mobile' : 'desktop'))
     return (
       <Experience
         ar={ar}
         surfaceRef={surfaceRef}
-        touchSite={external}
-        view={external ? siteView : 'mobile'}
-        onToggleView={external ? toggleView : undefined}
+        touchSite={siteUrl !== null}
+        view={siteUrl ? siteView : 'mobile'}
+        onToggleView={siteUrl ? toggleView : undefined}
         onExit={exit}
       >
-        {running.site ? <ExternalSite url={running.site} view={siteView} /> : <DemoSite />}
+        {siteUrl ? <ExternalSite url={siteUrl} view={siteView} /> : LocalSite && <LocalSite />}
       </Experience>
     )
   }
 
-  const qrSite = qr?.site ?? null
-  const qrPath = experiencePath(experience.id)
-
-  return (
-    <>
-      {supportIssue ? (
-        <UnsupportedBrowser
-          issue={supportIssue}
-          onShowQr={() => setQr({ site: sharedSite })}
-        />
-      ) : (
-        <Landing
-          title={title}
-          sharedSite={sharedSite}
-          onStart={() => start(null)}
-          onOpenSite={start}
-          onShowQr={(site) => setQr({ site })}
-        />
-      )}
-      {qr && (
-        <QrModal
-          title={qrSite ? new URL(qrSite).host : experience.title}
-          path={
-            qrSite
-              ? `${qrPath}?${new URLSearchParams({ [QUERY_PARAM_SITE]: qrSite })}`
-              : qrPath
-          }
-          onClose={() => setQr(null)}
-        />
-      )}
-    </>
+  return supportIssue ? (
+    <UnsupportedBrowser
+      issue={supportIssue}
+      experience={experience}
+      websiteUrl={siteUrl ?? experience.sitePath ?? '/'}
+    />
+  ) : (
+    <Landing experience={experience} onStart={start} />
   )
 }

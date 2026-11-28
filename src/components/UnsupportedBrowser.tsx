@@ -1,14 +1,19 @@
-import type { SupportIssue } from '../utils/deviceSupport'
+import { BRAND_LOGO_URL, QUERY_FLAG_DEBUG } from '../config/constants'
+import type { ExperienceDefinition } from '../config/experiences'
+import { contactLink } from '../utils/contactLink'
+import { isHandheld, type SupportIssue } from '../utils/deviceSupport'
+import { hasQueryFlag } from '../utils/queryFlags'
+import { experiencePath } from '../utils/routes'
+import { buildShareUrl } from '../utils/shareUrl'
+import { Brand } from './Brand'
+import { ContactCard } from './ContactCard'
+import { QrCode } from './QrCode'
 import styles from './Screen.module.css'
 
-const ISSUE_COPY: Record<SupportIssue, { title: string; text: string }> = {
-  'not-android': {
-    title: 'Open this on an Android phone',
-    text: 'This AR experience runs in Google Chrome on Android. If you are on Android, turn off "Desktop site" in the Chrome menu.',
-  },
+const ISSUE_COPY: Record<Exclude<SupportIssue, 'not-android'>, { title: string; text: string }> = {
   'not-chrome': {
     title: 'Open this in Google Chrome',
-    text: 'Your current browser is not supported. Open the page in Chrome, or copy the link below and paste it there.',
+    text: 'AR does not work in this browser. Open the page in Chrome, or copy the link below and paste it there.',
   },
   'insecure-context': {
     title: 'A secure connection is required',
@@ -28,28 +33,85 @@ function chromeIntentUrl({ protocol, host, pathname, search }: Location): string
 
 interface UnsupportedBrowserProps {
   issue: SupportIssue
-  onShowQr: () => void
+  experience: ExperienceDefinition
+  /** The website itself, which every device can visit. */
+  websiteUrl: string
 }
 
-/** Gate screen shown when the device or browser cannot run the experience. */
-export function UnsupportedBrowser({ issue, onShowQr }: UnsupportedBrowserProps) {
-  const { title, text } = ISSUE_COPY[issue]
-  const onAndroid = /Android/i.test(navigator.userAgent)
+/** On a computer: a code that continues on a phone. */
+function ComputerScreen({ experience, websiteUrl }: Omit<UnsupportedBrowserProps, 'issue'>) {
+  const share = buildShareUrl(
+    window.location.origin,
+    experiencePath(experience.id),
+    hasQueryFlag(QUERY_FLAG_DEBUG),
+  )
   return (
-    <main className={styles.screen}>
-      <h1 className={styles.title}>{title}</h1>
+    <main className={`${styles.screen} ${styles.branded}`}>
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <p className={styles.lockup}>
+            <img src={BRAND_LOGO_URL} alt="" width="40" height="40" />
+            {experience.title}
+          </p>
+          <h1 className={styles.headline}>
+            Open it on your <em>Android phone</em>
+          </h1>
+          <p className={styles.text}>Scan the code with your camera, then open it in Chrome.</p>
+          <div className={styles.row}>
+            <a className={styles.primary} href={websiteUrl}>
+              Visit website
+            </a>
+            <a className={styles.secondary} href={contactLink()}>
+              Contact us
+            </a>
+          </div>
+          <p className={styles.hint}>
+            Already on Android? Turn off “Desktop site” in the Chrome menu.
+          </p>
+        </div>
+        {share && (
+          <figure className={styles.scan}>
+            <QrCode text={share.url} className={styles.code} />
+            <figcaption className={styles.url}>{share.url}</figcaption>
+            {share.warning && <p className={styles.warning}>{share.warning}</p>}
+          </figure>
+        )}
+      </div>
+    </main>
+  )
+}
+
+/** Shown when the device or browser cannot run the experience. */
+export function UnsupportedBrowser({ issue, experience, websiteUrl }: UnsupportedBrowserProps) {
+  if (issue === 'not-android' && !isHandheld(navigator.userAgent)) {
+    return <ComputerScreen experience={experience} websiteUrl={websiteUrl} />
+  }
+
+  // Another phone, such as an iPhone, or an Android phone that needs a change.
+  const { title, text } =
+    issue === 'not-android'
+      ? {
+          title: 'AR needs an Android phone',
+          text: 'On this phone you can still visit the website.',
+        }
+      : ISSUE_COPY[issue]
+  const openInChrome = issue === 'not-chrome' && /Android/i.test(navigator.userAgent)
+
+  return (
+    <main className={`${styles.screen} ${styles.branded}`}>
+      <Brand experience={experience} />
+      <h2 className={styles.title}>{title}</h2>
       <p className={styles.text}>{text}</p>
-      {issue === 'not-chrome' && onAndroid && (
+      {openInChrome && (
         <a className={styles.primary} href={chromeIntentUrl(window.location)}>
           Open in Chrome
         </a>
       )}
-      {issue === 'not-android' && (
-        <button type="button" className={styles.primary} onClick={onShowQr}>
-          Show QR code
-        </button>
-      )}
-      <p className={styles.url}>{window.location.href}</p>
+      <a className={openInChrome ? styles.secondary : styles.primary} href={websiteUrl}>
+        Visit website
+      </a>
+      {issue !== 'not-android' && <p className={styles.url}>{window.location.href}</p>}
+      <ContactCard />
     </main>
   )
 }

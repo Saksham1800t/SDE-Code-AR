@@ -48,8 +48,8 @@ function runTunnel() {
       publicUrl ??= line.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0] ?? null
       if (!connected && publicUrl && line.includes('Registered tunnel connection')) {
         connected = true
-        console.log(`\nOpen this on your phone in Chrome:\n\n  ${publicUrl}/e/demo\n`)
-        console.log(`Or show a QR code on this computer:\n\n  ${publicUrl}/e/demo?qr=1\n`)
+        console.log(`\nOpen this on your phone in Chrome:\n\n  ${publicUrl}/\n`)
+        console.log('Open the same address on this computer to show its QR code.\n')
         console.log('It can take a few seconds to start working. Press Ctrl+C to stop.\n')
       } else if (connected && /\bERR\b/.test(line)) {
         console.error(line)

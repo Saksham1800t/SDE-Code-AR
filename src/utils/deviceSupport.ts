@@ -29,6 +29,11 @@ function detectPlatform(env: BrowserEnvironment): { isAndroid: boolean; isChrome
   }
 }
 
+/** A phone or tablet, as opposed to a computer that could show a code to scan. */
+export function isHandheld(userAgent: string): boolean {
+  return /iPhone|iPad|iPod|Mobile/i.test(userAgent)
+}
+
 /** Returns the first reason this environment cannot run the experience, or null. */
 export function findSupportIssue(
   env: BrowserEnvironment,

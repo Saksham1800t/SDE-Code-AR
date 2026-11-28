@@ -13,9 +13,39 @@
   background: var(--color-bg);
 }
 
+/* The violet glow of the website's own share picture. */
+.branded {
+  background:
+    radial-gradient(70% 40% at 50% 16%, rgb(138 43 226 / 36%), transparent 75%),
+    var(--color-bg);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* On a tall screen the contact card sits at the bottom and the brand near the top. */
+.brand:first-child {
+  margin-top: min(4vh, 32px);
+}
+
+.logo {
+  display: block;
+}
+
+.brandName {
+  margin: 8px 0 0;
+  color: var(--color-accent-light);
+  font-size: 32px;
+  line-height: 1.2;
+}
+
 .eyebrow {
   margin: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-light);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -24,8 +54,9 @@
 
 .title {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .text {
@@ -50,7 +81,7 @@
   max-width: 100%;
   margin: 0;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--color-surface);
   font-family: ui-monospace, monospace;
   font-size: 13px;
@@ -64,88 +95,18 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: 220px;
+  width: min(100%, 340px);
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-weight: 600;
   text-decoration: none;
 }
 
-.link {
-  min-height: 40px;
-  border: 0;
-  background: none;
-  color: var(--color-muted);
-  font-size: 14px;
-  text-decoration: underline;
-}
-
-.siteForm {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 10px;
-  width: min(100%, 340px);
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
-}
-
-.siteForm label {
-  font-weight: 600;
-}
-
-.siteForm input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.siteForm input[aria-invalid='true'] {
-  border-color: #fcd34d;
-}
-
-.error {
-  margin: 0;
-  color: #fcd34d;
-  font-size: 14px;
-}
-
-.hint {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
-.gestures {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-.gestures li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 34ch;
-}
-
 .primary {
   border: 0;
-  background: var(--color-accent);
-  color: #04201c;
+  background: var(--color-accent-deep);
+  color: var(--color-on-accent);
 }
 
 .secondary {
@@ -154,11 +115,139 @@
   color: var(--color-text);
 }
 
+.gestures {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
+  list-style: none;
+  text-align: left;
+}
+
+.gestures li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gestures p {
+  margin: 0;
+}
+
+.gestures strong {
+  color: var(--color-text);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 340px);
+  /* Pushed to the bottom where there is room. */
+  margin-top: auto;
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.card p {
+  margin: 0;
+}
+
+.card .secondary {
+  width: 100%;
+}
+
+.hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* The computer screen: the message beside the code, or above it when narrow. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 360px;
+  text-align: left;
+}
+
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.headline {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.headline em {
+  display: block;
+  color: var(--color-accent-light);
+  font-style: normal;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row .primary,
+.row .secondary {
+  width: auto;
+}
+
+.scan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 280px;
+  margin: 0;
+}
+
+/* Large enough to scan from across a desk, and never taller than the window. */
+.code {
+  width: min(240px, 45dvh);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 8px;
+}
+
+.warning {
+  margin: 0;
+  color: #fcd34d;
+  font-size: 12px;
+}
+
 .spinner {
   width: 40px;
   height: 40px;
   border: 3px solid var(--color-border);
-  border-top-color: var(--color-accent);
+  border-top-color: var(--color-accent-light);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }

@@ -2,8 +2,10 @@
 import { runnerImport } from 'vite'
 
 const load = async (path) => (await runnerImport(path)).module
-const { resolveRoute, redirectFor } = await load('/src/utils/routes.ts')
+const { resolveRoute, experiencePath } = await load('/src/utils/routes.ts')
 const { buildShareUrl } = await load('/src/utils/shareUrl.ts')
+const { isHandheld } = await load('/src/utils/deviceSupport.ts')
+const { contactLink } = await load('/src/utils/contactLink.ts')
 
 let passed = 0
 let failed = 0
@@ -13,8 +15,15 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ` ${detail}`}`)
 }
 
-check('root forwards to the demo', redirectFor('/') === '/e/demo')
-check('other paths are not forwarded', redirectFor('/e/nope') === '/e/nope')
+for (const path of ['/', '/e/sde', '/e/sde/']) {
+  const route = resolveRoute(path)
+  check(`${path} is SDE Code`, route.kind === 'experience' && route.experience.id === 'sde' && route.experience.siteUrl.startsWith('https://'))
+}
+check('the home experience lives at the root', experiencePath('sde') === '/')
+check('others live under /e/', experiencePath('demo') === '/e/demo')
+check('contact opens an email with a subject', contactLink('a@example.com') === 'mailto:a@example.com?subject=AR%20experience%20for%20my%20website')
+check('an iPhone is handheld', isHandheld('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1'))
+check('a Windows computer is not', !isHandheld('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36'))
 for (const path of ['/e/demo', '/e/demo/']) {
   const route = resolveRoute(path)
   check(`${path} is the demo`, route.kind === 'experience' && route.experience.title === 'AR Shop Demo' && route.experience.sitePath === '/demo-site')

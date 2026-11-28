@@ -74,8 +74,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 70%);
-  border-radius: 22px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 14px;
   background: rgb(255 255 255 / 94%);
   box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
 }
@@ -87,7 +87,7 @@
   min-height: calc(36px * var(--handle));
   padding: 0 calc(16px * var(--handle));
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: calc(var(--radius) * var(--handle));
   background: var(--color-scrim);
   font-size: calc(13px * var(--handle));
   font-weight: 700;
@@ -152,15 +152,15 @@
 .bar[data-held]::after,
 .bar:active::after {
   width: 84%;
-  background: var(--color-accent);
+  background: var(--color-accent-light);
 }
 
 .corner[data-ar-hover='true']::after,
 .corner[data-held]::after,
 .corner:active::after {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-light);
 }
 
 .viewToggle[data-ar-hover='true'] {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-light);
 }

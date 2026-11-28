@@ -2,9 +2,14 @@
 // texture) loaded before the app. Options in the URL:
 //   scripted=1  hand positions come from window.script instead of the model
 //   noar=1      pretend AR is unsupported       refuse=1  AR session request fails
+//   ua=<text>   pretend to be that browser, to see the screens for other devices
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three'
 
 const options = new URLSearchParams(location.search)
+if (options.has('ua')) {
+  Object.defineProperty(navigator, 'userAgent', { get: () => options.get('ua') })
+  Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })
+}
 // The app only knows its own routes: show the demo's address before it starts.
 if (location.pathname.endsWith('.html')) {
   history.replaceState(null, '', `${options.get('path') ?? '/e/demo'}${location.search}`)

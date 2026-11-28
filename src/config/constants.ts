@@ -4,20 +4,26 @@
  */
 
 // ── Routing ────────────────────────────────────────────────────────────────
-export const DEFAULT_EXPERIENCE_ID = 'demo'
+/** The experience shown at `/`. */
+export const HOME_EXPERIENCE_ID = 'sde'
+
+// ── Brand and contact ──────────────────────────────────────────────────────
+export const BRAND_LOGO_URL = '/sde-mark.png'
+/** The badge shown in a corner of the AR and camera views. */
+export const WATERMARK_TEXT = 'SDE Code AR'
+/** Shown to every visitor. Replace this placeholder before sharing the app. */
+export const CONTACT_EMAIL: string = 'contact@example.com'
+export const CONTACT_SUBJECT = 'AR experience for my website'
 
 // ── URL query flags (enabled with `?name=1`) ───────────────────────────────
 export const QUERY_FLAG_DEBUG = 'debug'
 export const QUERY_FLAG_BYPASS_DEVICE_CHECK = 'bypassDeviceCheck'
-export const QUERY_FLAG_QR = 'qr'
-/** `?site=<address>` opens that website in the experience. */
+/** In development only: `?site=<address>` shows another website, for testing. */
 export const QUERY_PARAM_SITE = 'site'
 
-// ── Opening other websites ─────────────────────────────────────────────────
+// ── Websites shown in a frame ──────────────────────────────────────────────
 /** Longer addresses would not fit in a scannable QR code. */
 export const MAX_SITE_ADDRESS_LENGTH = 1000
-/** Where this browser remembers the last website opened. */
-export const LAST_SITE_STORAGE_KEY = 'ar-web:last-site'
 /** How often a website is asked whether it includes the hand control script… */
 export const SITE_HELLO_INTERVAL_MS = 1000
 /** …and how long without an answer before its hand controls count as gone. */
@@ -129,7 +135,7 @@ export const AR_SURFACE_MAX_TILT_DEG = 35
 /** Taps and pinches are ignored this long after a spot is first found. */
 export const AR_PLACE_ARM_MS = 700
 export const AR_RETICLE_RADIUS_M = 0.07
-export const AR_RETICLE_COLOR = '#5eead4'
+export const AR_RETICLE_COLOR = '#a463f0'
 
 // ── Website window: desktop view, moving, resizing and depth ───────────────
 /** Width a website is given in desktop view, then scaled to fit the window. */

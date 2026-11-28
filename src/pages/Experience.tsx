@@ -10,6 +10,7 @@ import { HandOcclusion } from '../components/HandOcclusion'
 import { PermissionScreen } from '../components/PermissionScreen'
 import screenStyles from '../components/Screen.module.css'
 import { VirtualHand } from '../components/VirtualHand'
+import { Watermark } from '../components/Watermark'
 import { HAND_DISPLAY, QUERY_FLAG_DEBUG } from '../config/constants'
 import { videoFrameSource, type FrameSource } from '../hand/frameSource'
 import type { HandFrame } from '../hand/landmarks'
@@ -55,7 +56,7 @@ export function Experience({
   const videoRef = useRef<HTMLVideoElement>(null)
   const [handFrames] = useState(() => new Channel<HandFrame>())
   const [pointerStates] = useState(() => new Channel<PointerState>())
-  const [showSkeleton] = useState(() => hasQueryFlag(QUERY_FLAG_DEBUG))
+  const [debug] = useState(() => hasQueryFlag(QUERY_FLAG_DEBUG))
 
   const { provider, status } = ar
   const inAR = status === 'webxr'
@@ -134,10 +135,11 @@ export function Experience({
           onUnavailable={showCutout}
         />
       )}
-      {showSkeleton && <HandLandmarksOverlay frames={handFrames} />}
+      {debug && <HandLandmarksOverlay frames={handFrames} />}
 
       {live && (
         <>
+          <Watermark />
           <button type="button" className={styles.exit} onClick={onExit}>
             Exit
           </button>
@@ -196,12 +198,15 @@ export function Experience({
       )}
 
       <HandCursor pointerStates={pointerStates} />
-      <DebugHUD
-        cameraStatus={inAR ? 'active' : camera.status}
-        arProvider={provider}
-        handFrames={handFrames}
-        pointerStates={pointerStates}
-      />
+      {/* For us, not visitors: `?debug=1`. */}
+      {debug && (
+        <DebugHUD
+          cameraStatus={inAR ? 'active' : camera.status}
+          arProvider={provider}
+          handFrames={handFrames}
+          pointerStates={pointerStates}
+        />
+      )}
     </div>
   )
 }

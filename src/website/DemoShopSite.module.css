@@ -179,7 +179,7 @@
 .summary[data-ar-hover='true'],
 .step[data-ar-hover='true'],
 .buy[data-ar-hover='true'] {
-  border-color: #14b8a6;
+  border-color: #8a2be2;
   transform: scale(1.04);
 }
 
@@ -191,7 +191,7 @@
 }
 
 .buy[data-ar-hover='true'] {
-  background: #0f766e;
+  background: #6d1fc4;
 }
 
 .buy[aria-pressed='true'][data-ar-hover='true'] {

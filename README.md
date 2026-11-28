@@ -1,10 +1,11 @@
-# AR Web (MVP)
+# SDE Code AR
 
-A website that floats in front of your phone's rear camera, controlled with your
-bare hand. Web only, no backend, for **Android + Google Chrome**.
+The [SDE Code](https://sde-code-web.vercel.app/) website floating in front of your
+phone's rear camera, controlled with your bare hand. Web only, no backend, for
+**Android + Google Chrome**.
 
-QR code → `/e/demo` → camera → floating shop → point, pinch and scroll → anchored
-to a real surface with WebXR where supported.
+QR code or link → start screen → camera → website → point, pinch and scroll →
+anchored to a real surface with WebXR where supported.
 
 ## Quick start
 
@@ -18,7 +19,7 @@ npm install
 npm run dev
 ```
 
-On a computer, open `http://localhost:5173/e/demo?bypassDeviceCheck=1&debug=1`.
+On a computer, open `http://localhost:5173/?bypassDeviceCheck=1&debug=1`.
 
 `npm install` copies the MediaPipe runtime into `public/models/wasm`. The hand model
 `public/models/hand_landmarker.task` (7.8 MB) is from
@@ -50,30 +51,37 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 
 ## Addresses
 
-| Address       | Shows                                    |
-| ------------- | ---------------------------------------- |
-| `/`           | Forwards to `/e/demo`                    |
-| `/e/demo`     | The AR Shop Demo experience              |
-| `/demo-site`  | The demo website as an ordinary page     |
-| anything else | "Experience not found"                   |
+| Address       | Shows                                                        |
+| ------------- | ------------------------------------------------------------ |
+| `/`           | SDE Code in AR                                               |
+| `/e/demo`     | A demo shop that is part of the app, for trying the gestures |
+| `/demo-site`  | The demo shop as an ordinary page                            |
+| anything else | "Experience not found"                                       |
 
-`/e/demo?site=https://…` opens another website; see [Opening other websites](#opening-other-websites).
-
-| Query flag             | Effect                                          |
-| ---------------------- | ----------------------------------------------- |
-| `?debug=1`             | Opens the debug panel and draws the hand skeleton |
-| `?qr=1`                | Shows a QR code for the experience              |
-| `?bypassDeviceCheck=1` | Skips the Android + Chrome check                |
+| Query flag             | Effect                                                   |
+| ---------------------- | -------------------------------------------------------- |
+| `?debug=1`             | Shows the debug panel and draws the hand skeleton        |
+| `?bypassDeviceCheck=1` | Skips the Android + Chrome check                         |
 
 Experiences are listed in [`src/config/experiences.ts`](src/config/experiences.ts).
 
-## Opening other websites
+**Other devices.** A computer gets a QR code that continues on a phone. An iPhone or
+another unsupported browser gets a button to visit the website.
 
-On the start screen, enter an address under **Or open any website** and tap
-**Open website in AR**. The address is kept in the URL (`?site=https://…`), so the
-QR code opens the same website.
+## Contact and brand
 
-Browser security limits what a web app can do with other people's sites:
+Set `CONTACT_EMAIL` in [`src/config/constants.ts`](src/config/constants.ts): the
+**Contact us** buttons open an email to it, and every visitor can read it. The value
+`contact@example.com` is a placeholder. `WATERMARK_TEXT` and `BRAND_LOGO_URL` set the
+badge in the corner of the camera view; the colours are at the top of
+[`src/index.css`](src/index.css).
+
+## Websites in a frame
+
+An experience with a `siteUrl` shows that website. While developing, `?site=https://…`
+shows another one; a built app ignores it.
+
+Browser security limits what a web app can do with another website:
 
 - **Some sites refuse to be shown** inside another page (Google, YouTube, Amazon,
   Flipkart and GitHub did when checked on 2026-11-27; Wikipedia allowed it). The panel
@@ -85,7 +93,7 @@ Browser security limits what a web app can do with other people's sites:
 - Only secure (`https`) addresses are accepted. The site runs sandboxed: it cannot
   navigate the app away, and it is not given the camera.
 
-Other websites open in **desktop view**: a large window in which the site is laid out
+Framed websites open in **desktop view**: a large window in which the site is laid out
 1280 pixels wide (`DESKTOP_PAGE_WIDTH_PX`) and scaled to fit, so text is small until
 the window is enlarged or brought closer. Hold the phone sideways, before placing it in
 AR. The button above the window switches to **mobile view** and back without reloading.
@@ -122,8 +130,8 @@ The camera and AR only work over **HTTPS** or on `localhost`.
 npm run tunnel
 ```
 
-Open the printed `?qr=1` link on the computer and scan the code with the phone. No
-account is needed. Anyone with the link can open the app until you press Ctrl+C. The
+Open the printed link on the computer and scan its code with the phone. No account is
+needed. Anyone with the link can open the app until you press Ctrl+C. The
 free service has no uptime guarantee; the script retries with growing pauses.
 
 It needs `.tools/cloudflared.exe` (or `cloudflared` on `PATH`):
@@ -145,18 +153,18 @@ forward the port with either:
 - **desktop Chrome**: `chrome://inspect/#devices` → **Port forwarding** → `8080` to
   `localhost:8080`.
 
-Open `http://localhost:8080/e/demo` on the phone.
+Open `http://localhost:8080/` on the phone.
 
 ### Same Wi-Fi
 
-Run `npm run dev:phone`, open the printed **Network** address plus `/e/demo` on the
+Run `npm run dev:phone`, open the printed **Network** address on the
 phone, and accept the certificate warning (**Advanced → Proceed**). Allow Node.js
 through Windows Firewall if the page does not load.
 
 ### Hosting it
 
 `npm run build` produces static files. Serve `dist/` over HTTPS and send every unknown
-path to `index.html`, so that `yourdomain.com/e/demo` works.
+path to `index.html`, so that paths such as `yourdomain.com/e/demo` work.
 
 ## Using it
 
@@ -298,7 +306,7 @@ the debug panel when judging smoothness: it also costs a little.
 | `src/hand`         | MediaPipe (worker), smoothing, gesture recognition           |
 | `src/interaction`  | Cursor, pinch-to-click, two-finger scroll, window dragging   |
 | `src/ar`           | Coordinate mapping, WebXR anchoring, screen overlay fallback |
-| `src/website`      | The demo shop and the surface that presents it               |
+| `src/website`      | The website window, framed websites and the demo shop        |
 | `src/pages`        | Routes and the experience that wires everything together     |
 
 Hand tracking never touches the website: it publishes landmarks, which become pointer
