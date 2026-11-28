@@ -7,7 +7,7 @@
     "postinstall": "node scripts/copy-mediapipe-wasm.mjs",
     "dev": "vite",
     "dev:phone": "vite --host --mode https",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint",
     "test": "node tests/run.mjs",
     "preview": "vite preview",

@@ -3,11 +3,10 @@
   --ink: #15161a;
   --soft: #55575f;
   --rule: #cfcdc5;
+  --edge: #e6e3da;
   --blue: #2457ff;
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #f7f6f2;
@@ -18,29 +17,37 @@
   -webkit-user-select: text;
 }
 
-/* Fills the screen where there is room, and scrolls where there is not. */
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page ul,
+.page ol {
+  margin: 0;
+}
+
+.page ul,
+.page ol {
+  padding: 0;
+  list-style: none;
+}
+
 .sheet {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  gap: 18px;
   width: min(100%, 1100px);
   margin: 0 auto;
-  padding: calc(24px + env(safe-area-inset-top)) 48px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) 48px calc(32px + env(safe-area-inset-bottom));
 }
 
 .top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 46px;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
   font-size: 21px;
   font-weight: 800;
 }
@@ -68,7 +75,8 @@
   text-decoration: none;
 }
 
-.button:focus-visible {
+.button:focus-visible,
+.page summary:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
@@ -83,10 +91,7 @@
 }
 
 .main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 20px;
+  display: block;
 }
 
 .intro {
@@ -94,22 +99,20 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  margin-top: 18px;
   text-align: center;
 }
 
 .intro h1 {
-  margin: 0;
-  font-size: clamp(32px, 4.2vw, 46px);
+  font-size: clamp(31px, 4.2vw, 46px);
   line-height: 1.1;
   letter-spacing: -1px;
   text-wrap: balance;
 }
 
 .intro p {
-  max-width: 560px;
-  margin: 0;
+  max-width: 600px;
   color: var(--soft);
-  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -121,17 +124,74 @@
 
 /* A room: a wall above and a floor below. */
 .stage {
+  position: relative;
   display: flex;
-  flex: 1 0 260px;
   justify-content: center;
-  max-height: 480px;
+  height: clamp(300px, 46vw, 500px);
+  margin-top: 18px;
   overflow: hidden;
   border-radius: 20px;
-  background: linear-gradient(#e9e6dd 0 62%, #d6d1c4 62%);
+  background: linear-gradient(#e9e6dd 0 64%, #d6d1c4 64%);
   user-select: none;
   -webkit-user-select: none;
 }
 
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.tip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: rgb(21 22 26 / 80%);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.picker button {
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.picker button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.picker .reset {
+  border-style: dashed;
+}
+
+/* ── The still drawing ── */
 .scene {
   position: relative;
   width: min(100%, 680px);
@@ -165,7 +225,7 @@
 
 .window {
   position: absolute;
-  top: 6%;
+  top: 12%;
   right: 14%;
   bottom: 25%;
   left: 14%;
@@ -268,12 +328,20 @@
   box-shadow: 0 1px 6px rgb(0 0 0 / 45%);
 }
 
-.steps {
+/* ── Steps for the chosen sample ── */
+.flow {
+  margin-top: 32px;
+}
+
+.page .flow h2 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.page .steps {
   display: flex;
   gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .steps li {
@@ -292,7 +360,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--blue);
+  background: var(--ink);
   color: #fff;
   font-size: 14px;
 }
@@ -309,23 +377,192 @@
 .steps span {
   color: var(--soft);
   font-size: 13px;
-  line-height: 1.45;
 }
 
-.end {
-  display: none;
+/* ── The sections below ── */
+.block {
+  margin-top: 64px;
 }
 
-/* On a phone: one column, with the contact button at the end. */
+.block h2,
+.offer h2 {
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.page .block > p {
+  margin: 6px 0 20px;
+  color: var(--soft);
+}
+
+.page h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.page .gestures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.gestures li,
+.uses li,
+.needs li {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: #fff;
+}
+
+/* The glass hand shows best on black. */
+.gestures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 360;
+  background: radial-gradient(120% 100% at 50% 0, #2b3042, #101116);
+}
+
+.gestures div {
+  padding: 14px 16px 18px;
+}
+
+.gestures p,
+.needs p {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.page .uses {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.uses li {
+  display: flex;
+  flex-direction: column;
+}
+
+.uses img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 230;
+}
+
+.uses div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+
+.page .uses h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.uses p {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.page .uses .example {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eef1fb;
+  color: var(--ink);
+}
+
+.example strong {
+  display: block;
+  color: var(--blue);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.uses button {
+  height: 38px;
+  margin-top: auto;
+  padding: 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.page .needs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.needs li {
+  padding: 18px;
+}
+
+.block details {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.block h2 + details {
+  margin-top: 10px;
+}
+
+.block summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.page .block details p {
+  padding-top: 6px;
+  color: var(--soft);
+}
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 64px;
+  padding: 36px 24px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+}
+
+.offer p {
+  color: #c7c9d1;
+}
+
+.offer .button {
+  background: #fff;
+  color: var(--ink);
+}
+
+.foot {
+  margin-top: 28px;
+  color: var(--soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* On a phone: one column, with the contact button near the end. */
 @media (max-width: 760px) {
   .sheet {
-    gap: 14px;
     padding-right: 20px;
     padding-left: 20px;
-  }
-
-  .top {
-    min-height: 0;
   }
 
   .brand img {
@@ -333,12 +570,7 @@
     height: 22px;
   }
 
-  .main {
-    gap: 16px;
-  }
-
   .intro h1 {
-    font-size: 31px;
     letter-spacing: -0.5px;
   }
 
@@ -355,11 +587,10 @@
   }
 
   .stage {
-    flex: none;
-    height: 212px;
+    height: 330px;
   }
 
-  .steps {
+  .page .steps {
     flex-direction: column;
     gap: 12px;
   }
@@ -370,15 +601,26 @@
     border-top: 0;
   }
 
-  .end {
-    display: flex;
-    flex-direction: column;
+  .page .gestures {
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    text-align: center;
   }
 
-  .end small {
-    color: var(--soft);
-    font-size: 12.5px;
+  .gestures div {
+    padding: 10px 12px 14px;
+  }
+
+  .gestures p {
+    font-size: 13px;
+  }
+
+  .page .uses,
+  .page .needs {
+    grid-template-columns: 1fr;
+  }
+
+  .block,
+  .offer {
+    margin-top: 44px;
   }
 }

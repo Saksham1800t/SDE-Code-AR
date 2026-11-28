@@ -13,6 +13,18 @@ export const WATERMARK_TEXT = BRAND_NAME
 export const CLIENT_WATERMARK_TEXT = `Powered by ${BRAND_NAME}`
 /** The client whose link the front page's “Try it” opens. Add it in the admin panel. */
 export const EXAMPLE_CODE = 'sde-code'
+
+// ── Front page and search engines ──────────────────────────────────────────
+/** The app's public address. `index.html`, `robots.txt` and the sitemap repeat it. */
+export const SITE_ORIGIN = 'https://ar.sdeview.workers.dev'
+/** The same as the title and description in `index.html`. */
+export const HOME_TITLE = `${BRAND_NAME} | Show your website in augmented reality`
+export const HOME_DESCRIPTION =
+  'SDE View shows your website in augmented reality. Visitors scan a QR code with an Android phone and move it by hand. No app to install.'
+/** The front page's 3D window: how small and large, and how far it turns (radians). */
+export const HOME_DEMO_MIN_SIZE = 0.6
+export const HOME_DEMO_MAX_SIZE = 1.15
+export const HOME_DEMO_MAX_TURN = 0.55
 /** Where the “Contact us” buttons send their message. Every visitor can read it. */
 export const CONTACT_EMAIL: string = 'sakshamagarwal0507@gmail.com'
 export const CONTACT_SUBJECT = `${BRAND_NAME} for my website`

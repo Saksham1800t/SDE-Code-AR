@@ -30,7 +30,7 @@ The npm cache stays in the project (`.npmrc`).
 | ------------------- | -------------------------------------------------- |
 | `npm run dev`       | Development server on localhost                    |
 | `npm run dev:phone` | HTTPS development server on the local network      |
-| `npm run build`     | Type-check and production build into `dist/`       |
+| `npm run build`     | Type-check and build into `dist/`, with the front page's text |
 | `npm run preview`   | Serve the build on port `8080`                     |
 | `npm run tunnel`    | Build and share over a public HTTPS link           |
 | `npm run lint`      | Lint                                               |
@@ -41,7 +41,7 @@ The npm cache stays in the project (`.npmrc`).
 `npm test` runs every `tests/*-check.mjs`. They cover gestures, the pointer, window
 moving and resizing, AR placement math, the hand model's pose, addresses, the
 messages sent to other websites, client links with their database table and server,
-and the admin server with its sign-in.
+the admin server with its sign-in, and the front page with what search engines are told.
 
 To try the app in a desktop browser with a simulated hand and AR session, run
 `npm run dev` and open
@@ -136,6 +136,30 @@ The **Contact us** buttons open an email to `CONTACT_EMAIL` in
 the camera view. The camera and admin screens take their colours from the top of
 [`src/index.css`](src/index.css); the light front page has its own in
 [`Home.module.css`](src/pages/Home.module.css).
+
+## Front page and search engines
+
+The front page's words, sample websites and steps are in
+[`src/home/content.ts`](src/home/content.ts); its pictures are in
+[`public/home/`](public/home). The sample businesses and their QR codes are made up.
+The 3D window ([`demoScene.ts`](src/home/demoScene.ts)) is loaded after the text, and a
+still drawing stands in where the browser cannot draw 3D.
+
+For search engines and shared links:
+
+- The build renders the page into `dist/index.html`
+  ([`scripts/prerender.mjs`](scripts/prerender.mjs)), with structured data about the
+  service and its questions. Other addresses remove that text before showing.
+- The title, description and share picture (`public/share.png`) are set in
+  [`index.html`](index.html).
+- Only the front page is listed in [`sitemap.xml`](public/sitemap.xml).
+  [`_headers`](public/_headers) keeps the admin panel and client links out of search
+  results.
+- If the app's address changes, update `SITE_ORIGIN` in the constants, `index.html`,
+  `robots.txt` and the sitemap. `npm test` checks that they agree.
+
+Adding the site to Google Search Console and submitting the sitemap helps it get
+listed; nothing here guarantees a ranking.
 
 ## Websites in a frame
 
@@ -392,6 +416,7 @@ the debug panel when judging smoothness: it also costs a little.
 | `src/ar`           | Coordinate mapping, WebXR anchoring, screen overlay fallback |
 | `src/website`      | The website window, framed websites and the demo shop        |
 | `src/pages`        | Routes and the experience that wires everything together     |
+| `src/home`         | The front page's content, 3D window and search data          |
 | `src/pages/admin`  | The admin panel                                              |
 | `src/shared`       | Rules for client details, used by the app and the server     |
 | `worker`           | The server: client links, admin changes and signing in       |

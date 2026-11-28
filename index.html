@@ -5,16 +5,44 @@
     <!-- Same-origin network requests only. MediaPipe Tasks would otherwise send
          usage metrics to Google; this app ships without analytics. -->
     <meta http-equiv="Content-Security-Policy" content="connect-src 'self'" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#08090c" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>SDE View</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <!-- For search engines and shared links. Pages other than the front page are
+         kept out of search results by public/_headers. -->
+    <title>SDE View | Show your website in augmented reality</title>
+    <meta
+      name="description"
+      content="SDE View shows your website in augmented reality. Visitors scan a QR code with an Android phone and move it by hand. No app to install."
+    />
+    <link rel="canonical" href="https://ar.sdeview.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SDE View" />
+    <meta property="og:title" content="SDE View | Show your website in augmented reality" />
+    <meta
+      property="og:description"
+      content="SDE View shows your website in augmented reality. Visitors scan a QR code with an Android phone and move it by hand. No app to install."
+    />
+    <meta property="og:url" content="https://ar.sdeview.workers.dev/" />
+    <meta property="og:image" content="https://ar.sdeview.workers.dev/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SDE View: your website, floating in the room" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- The build puts the front page's text in here. -->
     <div id="root"></div>
+    <script>
+      // Any other page: take that text out before it is seen, and stop pinch-zoom,
+      // which would disturb the camera screens.
+      if (location.pathname !== '/') {
+        document.getElementById('root').textContent = ''
+        document.querySelector('meta[name="viewport"]').content +=
+          ', maximum-scale=1, user-scalable=no'
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

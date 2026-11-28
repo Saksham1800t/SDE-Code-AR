@@ -6,6 +6,20 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+# Only the front page belongs in search results: not the admin panel, nor clients'
+# links, which are theirs to share.
+/admin
+  X-Robots-Tag: noindex
+
+/admin/*
+  X-Robots-Tag: noindex
+
+/e/*
+  X-Robots-Tag: noindex
+
+/demo-site
+  X-Robots-Tag: noindex
+
 # The build names these after their contents, so a new version gets a new name.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
