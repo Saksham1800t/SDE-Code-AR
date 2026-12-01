@@ -3,7 +3,7 @@ import { Brand } from '../components/Brand'
 import { ContactCard } from '../components/ContactCard'
 import { LinkButtons } from '../components/LinkButtons'
 import { pageLook } from '../components/pageLook'
-import { GESTURES, START_BUTTON } from '../components/pageWords'
+import { GESTURES, SIGNS, signPicture, START_BUTTON } from '../components/pageWords'
 import styles from '../components/Screen.module.css'
 import type { ExperienceDefinition } from '../config/experiences'
 import { HandTracker } from '../hand/HandTracker'
@@ -46,6 +46,18 @@ export function Landing({ experience, onStart, preview }: LandingProps) {
               <img src={picture} alt="" width="660" height="540" />
               <p>
                 <strong>{title}</strong> {experience.design?.captions?.[id] ?? caption}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!experience.design?.hideGestures && experience.design?.extraGestures && (
+        <ul className={styles.signs} aria-label="More hand signs" data-pick="extraGestures">
+          {experience.design.extraGestures.map((sign) => (
+            <li key={sign}>
+              <img src={signPicture(sign)} alt="" width="320" height="320" />
+              <p>
+                <strong>{SIGNS[sign].name}</strong> {SIGNS[sign].does}
               </p>
             </li>
           ))}

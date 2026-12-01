@@ -1,6 +1,7 @@
 /** The usual words on a client's pages, and what the client has put instead. */
 import type { ExperienceDefinition } from '../config/experiences'
 import type { GestureId } from '../shared/design'
+import type { ExtraGesture } from '../shared/gestures'
 import { linkHref, type PageLink } from '../shared/links'
 import { contactLink } from '../utils/contactLink'
 
@@ -12,6 +13,21 @@ export const GESTURES: { id: GestureId; picture: string; title: string; caption:
   { id: 'pinch', picture: '/home/hand-pinch.webp', title: 'Pinch', caption: 'to click' },
   { id: 'scroll', picture: '/home/hand-scroll.webp', title: 'Two fingers', caption: 'to scroll' },
 ]
+
+/** The extra signs, and what each does. */
+export const SIGNS: Record<ExtraGesture, { name: string; does: string }> = {
+  'thumbs-up': { name: 'Thumbs up', does: 'Confetti' },
+  'open-palm': { name: 'Open palm', does: 'Fireworks' },
+  'love-you': { name: 'Love-you sign', does: 'Floating hearts' },
+  shaka: { name: 'Shaka', does: 'Stars' },
+  'half-heart': { name: 'Half heart', does: 'A full heart' },
+  'double-thumbs-up': { name: 'Two thumbs up', does: 'More confetti' },
+  'two-palms': { name: 'Two open palms', does: 'Big fireworks' },
+  'pinch-pull': { name: 'Pinch and pull', does: 'Resizes the window' },
+  'hand-heart': { name: 'Hand heart', does: 'A large heart' },
+  'palms-together': { name: 'Palms together', does: 'Flower petals' },
+}
+export const signPicture = (sign: ExtraGesture) => `/signs/${sign}.webp`
 
 export const CONTACT_BUTTON = 'Contact us'
 

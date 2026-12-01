@@ -289,6 +289,8 @@ window.XRWebGLBinding.prototype.getCameraImage ??= () => null
 
 // ── Scripted hand (optional) ────────────────────────────────────────────────
 // at: cursor position wanted, in screen px. mode: one | two | open.
+// hands: instead, whole hands as in fixtures/hand-signs.json, shown in the middle of
+// the camera picture.
 window.script = { at: null, pinch: 0.15, mode: 'one' }
 if (options.has('scripted')) {
   // Without a worker the tracker runs on the page, where the model can be replaced.
@@ -299,16 +301,31 @@ if (options.has('scripted')) {
   }
   const source = await (await fetch('/src/hand/createLandmarker.ts')).text()
   const url = source.match(/["']([^"']*@mediapipe_tasks-vision\.js[^"']*)["']/)[1]
-  const { HandLandmarker } = await import(/* @vite-ignore */ url)
+  // The very module the app loads: an import written here would be rewritten by the
+  // development server into a second copy, which patching would not reach.
+  const { HandLandmarker } = await new Function('address', 'return import(address)')(url)
   window.patched = HandLandmarker
 }
 
 window.patchModel = async (HandLandmarker) => {
   HandLandmarker.prototype.detectForVideo = function (image) {
     const s = window.script
-    if (!s.at) return { landmarks: [] }
     const W = image.width
     const H = image.height
+    if (s.hands) {
+      const side = Math.min(W, H)
+      return {
+        landmarks: s.hands.map((hand) =>
+          hand.map(({ x, y, z }) => ({
+            x: (x * side + (W - side) / 2) / W,
+            y: (y * side + (H - side) / 2) / H,
+            z: (z * side) / W,
+          })),
+        ),
+        handedness: s.hands.map((_, i) => [{ categoryName: i ? 'Left' : 'Right' }]),
+      }
+    }
+    if (!s.at) return { landmarks: [] }
     const k = Math.max(innerWidth / W, innerHeight / H)
     const offX = (innerWidth - W * k) / 2
     const offY = (innerHeight - H * k) / 2

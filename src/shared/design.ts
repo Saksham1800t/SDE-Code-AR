@@ -11,6 +11,7 @@ import {
   readLink,
   type PageLink,
 } from './links'
+import { EFFECT_COLOURS, EXTRA_GESTURES, type ExtraGesture } from './gestures'
 import { line, oneOf } from './text'
 
 export const THEMES = ['dark', 'light'] as const
@@ -102,6 +103,10 @@ export interface Design {
   /** The words shown when the link is shared. */
   shareTitle?: string
   shareText?: string
+  /** Hand signs turned on besides pointing, pinching and scrolling. */
+  extraGestures?: ExtraGesture[]
+  /** The colours of their effects; colourful if not said. */
+  effectColours?: (typeof EFFECT_COLOURS)[number]
 }
 
 /** The pictures an administrator chooses. */
@@ -148,6 +153,13 @@ function readCaptions(value: unknown): Design['captions'] {
   return Object.keys(captions).length ? captions : undefined
 }
 
+/** Known signs, each once, always in the same order. */
+function readGestures(value: unknown): ExtraGesture[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const signs = EXTRA_GESTURES.filter((sign) => value.includes(sign))
+  return signs.length ? signs : undefined
+}
+
 /** The usable parts of a design from the database or the network. */
 export function readDesign(value: unknown): Design {
   if (typeof value !== 'object' || value === null) return {}
@@ -188,6 +200,8 @@ export function readDesign(value: unknown): Design {
     otherPhoneText: line(given.otherPhoneText, MAX_INSTRUCTION_LENGTH),
     shareTitle: line(given.shareTitle, MAX_SHARE_TITLE_LENGTH),
     shareText: line(given.shareText, MAX_INSTRUCTION_LENGTH),
+    extraGestures: readGestures(given.extraGestures),
+    effectColours: oneOf(EFFECT_COLOURS, given.effectColours),
   }
   return Object.fromEntries(Object.entries(design).filter(([, part]) => part !== undefined))
 }
@@ -258,6 +272,10 @@ export function checkDesign(value: unknown): { design: Design } | { problem: str
     if (!nothing(caption) && !design.captions?.[id as GestureId]) {
       return { problem: `This setting is not valid: captions` }
     }
+  }
+  const signs = Array.isArray(given.extraGestures) ? (given.extraGestures as unknown[]) : []
+  if (signs.some((sign) => !design.extraGestures?.includes(sign as ExtraGesture))) {
+    return { problem: `This setting is not valid: extraGestures` }
   }
   return { design }
 }

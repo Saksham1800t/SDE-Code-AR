@@ -5,6 +5,7 @@ import type { FrameSource } from './frameSource'
 import { HandSmoothing } from './HandSmoothing'
 import { HandTracker } from './HandTracker'
 import type { HandFrame } from './landmarks'
+import { pickHand } from './pickHand'
 import { SideFilter } from './SideFilter'
 
 export type HandTrackingStatus = 'loading' | 'ready' | 'error'
@@ -14,8 +15,14 @@ const CLEARED: HandFrame = { hand: null, raw: null, side: null, capturedMs: 0, f
 /**
  * Connects a camera frame source to the tracker and smoothing, publishing results
  * to `frames`. Tracking runs only while there is a source.
+ *
+ * @param handCount how many hands to look for: one points, a second only makes signs.
  */
-export function useHandTracking(source: FrameSource | null, frames: Channel<HandFrame>) {
+export function useHandTracking(
+  source: FrameSource | null,
+  frames: Channel<HandFrame>,
+  handCount = 1,
+) {
   const [status, setStatus] = useState<HandTrackingStatus>('loading')
   const [attempt, setAttempt] = useState(0)
 
@@ -42,20 +49,27 @@ export function useHandTracking(source: FrameSource | null, frames: Channel<Hand
       setStatus('error')
     }
 
-    HandTracker.load().then((loaded) => {
+    /** The wrist of the pointing hand, so that it stays the same one. */
+    let wrist: { x: number; y: number } | null = null
+
+    HandTracker.load().then(async (loaded) => {
+      await loaded.setHands(handCount)
       if (cancelled) return
       tracker = loaded
       loaded.start(source, {
-        onResult: (detection, frameSize, capturedMs) => {
+        onResult: (hands, frameSize, capturedMs) => {
           // Ready only after a first result: the first inference can take seconds.
           // Set once, so tracking results never re-render React.
           if (!reportedReady) {
             reportedReady = true
             setStatus('ready')
           }
+          const detection = pickHand(hands, wrist)
+          wrist = detection?.hand[0] ?? null
           const raw = detection?.hand ?? null
           const side = sides.apply(detection?.side ?? null)
-          frames.publish({ hand: smoothing.apply(raw), raw, side, capturedMs, frameSize })
+          const other = hands.find((hand) => hand !== detection) ?? null
+          frames.publish({ hand: smoothing.apply(raw), raw, side, capturedMs, frameSize, other })
         },
         onFailure: fail,
       })
@@ -66,7 +80,7 @@ export function useHandTracking(source: FrameSource | null, frames: Channel<Hand
       tracker?.stop()
       frames.publish(CLEARED)
     }
-  }, [source, frames, attempt])
+  }, [source, frames, handCount, attempt])
 
   const retry = useCallback(() => {
     setStatus('loading')

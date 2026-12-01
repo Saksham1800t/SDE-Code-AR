@@ -1,19 +1,21 @@
 import { HAND_DETECTOR_START_TIMEOUT_MS } from '../config/constants'
-import { createLandmarker, firstHand } from './createLandmarker'
+import { createLandmarker, readHands } from './createLandmarker'
 import type { Detection } from './landmarks'
 import type { WorkerRequest, WorkerResponse } from './workerMessages'
 
 export interface HandDetector {
-  /** Finds a hand in the image. Takes ownership of the image and closes it. */
-  detect(image: ImageBitmap, timestampMs: number): Promise<Detection | null>
+  /** Finds the hands in the image. Takes ownership of the image and closes it. */
+  detect(image: ImageBitmap, timestampMs: number): Promise<Detection[]>
+  /** How many hands to look for from now on. */
+  setHands(count: number): Promise<void>
   close(): void
 }
 
-/** Runs the model in a worker. Handles one image at a time. */
+/** Runs the model in a worker. Handles one request at a time. */
 function createWorkerDetector(): Promise<HandDetector> {
   const worker = new Worker(new URL('./handWorker.ts', import.meta.url), { type: 'module' })
   let pending: {
-    resolve: (detection: Detection | null) => void
+    resolve: (hands: Detection[]) => void
     reject: (error: Error) => void
   } | null = null
 
@@ -22,13 +24,17 @@ function createWorkerDetector(): Promise<HandDetector> {
     pending = null
   }
 
+  const ask = (request: WorkerRequest, transfer: Transferable[] = []) =>
+    new Promise<Detection[]>((resolve, reject) => {
+      pending = { resolve, reject }
+      worker.postMessage(request, transfer)
+    })
+
   const detector: HandDetector = {
-    detect: (image, timestampMs) =>
-      new Promise((resolve, reject) => {
-        pending = { resolve, reject }
-        const request: WorkerRequest = { type: 'detect', image, timestampMs }
-        worker.postMessage(request, [image])
-      }),
+    detect: (image, timestampMs) => ask({ type: 'detect', image, timestampMs }, [image]),
+    setHands: async (count) => {
+      await ask({ type: 'hands', count })
+    },
     close: () => {
       worker.terminate()
       fail('Hand detector closed')
@@ -50,8 +56,8 @@ function createWorkerDetector(): Promise<HandDetector> {
         resolve(detector)
       } else if (data.type === 'failed') {
         giveUp(data.message)
-      } else if (data.type === 'result') {
-        pending?.resolve(data.detection)
+      } else if (data.type === 'result' || data.type === 'hands-set') {
+        pending?.resolve(data.type === 'result' ? data.hands : [])
         pending = null
       } else {
         fail(data.message)
@@ -71,11 +77,12 @@ async function createPageDetector(): Promise<HandDetector> {
   return {
     detect: async (image, timestampMs) => {
       try {
-        return firstHand(model.detectForVideo(image, timestampMs))
+        return readHands(model.detectForVideo(image, timestampMs))
       } finally {
         image.close()
       }
     },
+    setHands: (count) => model.setOptions({ numHands: count }),
     close: () => model.close(),
   }
 }

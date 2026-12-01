@@ -31,8 +31,8 @@ function detectInTurn(detector: HandDetector, frame: CameraFrame, timestampMs: n
 }
 
 interface HandTrackerCallbacks {
-  /** Raw result of one inference (null: no hand), with its camera frame's size and time. */
-  onResult: (detection: Detection | null, frame: Size, capturedMs: number) => void
+  /** The hands one inference found, with its camera frame's size and time. */
+  onResult: (hands: Detection[], frame: Size, capturedMs: number) => void
   /** Tracking keeps failing; the loop has stopped. */
   onFailure: (error: unknown) => void
 }
@@ -54,6 +54,13 @@ export class HandTracker {
   /** Starts downloading and initializing the model ahead of time. */
   static async load(): Promise<HandTracker> {
     return new HandTracker(await loadDetector())
+  }
+
+  /** How many hands to look for. Takes its turn among the detections. */
+  setHands(count: number): Promise<void> {
+    const done = detectionQueue.then(() => this.detector.setHands(count))
+    detectionQueue = done.catch(() => {})
+    return done
   }
 
   start(source: FrameSource, { onResult, onFailure }: HandTrackerCallbacks): void {
@@ -85,11 +92,11 @@ export class HandTracker {
           return
         }
         const { width, height, capturedMs } = frame
-        const detection = await detectInTurn(this.detector, frame, performance.now())
+        const hands = await detectInTurn(this.detector, frame, performance.now())
         if (generation !== this.generation) return
         consecutiveErrors = 0
-        if (detection) lastHandMs = performance.now()
-        onResult(detection, { width, height }, capturedMs)
+        if (hands.length) lastHandMs = performance.now()
+        onResult(hands, { width, height }, capturedMs)
       } catch (error) {
         if (generation !== this.generation) return
         consecutiveErrors += 1

@@ -1,5 +1,5 @@
 // Runs MediaPipe off the page's main thread, so inference never stalls rendering.
-import { createLandmarker, firstHand, type Landmarker } from './createLandmarker'
+import { createLandmarker, readHands, type Landmarker } from './createLandmarker'
 import type { WorkerRequest, WorkerResponse } from './workerMessages'
 
 // The page's Content-Security-Policy does not reach workers, so the rule is repeated
@@ -23,11 +23,20 @@ const describe = (error: unknown) => (error instanceof Error ? error.message : S
 
 let landmarker: Landmarker | null = null
 
-self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
+// One request at a time arrives: the page waits for each answer.
+self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
+  if (event.data.type === 'hands') {
+    try {
+      await landmarker!.model.setOptions({ numHands: event.data.count })
+      reply({ type: 'hands-set' })
+    } catch (error) {
+      reply({ type: 'error', message: describe(error) })
+    }
+    return
+  }
   const { image, timestampMs } = event.data
   try {
-    const detection = firstHand(landmarker!.model.detectForVideo(image, timestampMs))
-    reply({ type: 'result', detection })
+    reply({ type: 'result', hands: readHands(landmarker!.model.detectForVideo(image, timestampMs)) })
   } catch (error) {
     reply({ type: 'error', message: describe(error) })
   } finally {

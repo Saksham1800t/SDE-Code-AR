@@ -10,13 +10,13 @@ import {
 } from '../config/constants'
 import type { Detection } from './landmarks'
 
-/** The first detected hand of a result, or null. */
-export function firstHand(result: HandLandmarkerResult): Detection | null {
-  const hand = result.landmarks[0]
-  if (!hand) return null
-  // The label is the person's own left or right for a camera picture that is not mirrored.
-  const label = result.handedness?.[0]?.[0]?.categoryName
-  return { hand, side: label === 'Left' ? 'left' : 'right' }
+/** The hands of a result, as many as the model was asked to find. */
+export function readHands(result: HandLandmarkerResult): Detection[] {
+  return result.landmarks.map((hand, i) => {
+    // The label is the person's own left or right for a camera picture that is not mirrored.
+    const label = result.handedness?.[i]?.[0]?.categoryName
+    return { hand, side: label === 'Left' ? 'left' : 'right' }
+  })
 }
 
 export interface Landmarker {

@@ -27,6 +27,8 @@ export interface HandFrame {
   capturedMs: number
   /** Pixel size of the camera frame, or null for the "cleared" frame sent when tracking stops. */
   frameSize: { width: number; height: number } | null
+  /** A second hand, as measured, where two are tracked. */
+  other?: Detection | null
 }
 
 export const LANDMARK = {

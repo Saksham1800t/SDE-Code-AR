@@ -4,6 +4,7 @@ import { usePlacement } from '../ar/usePlacement'
 import type { CameraState } from '../components/cameraState'
 import { CameraView } from '../components/CameraView'
 import { DebugHUD } from '../components/DebugHUD'
+import { EffectsLayer } from '../components/EffectsLayer'
 import { HandCursor } from '../components/HandCursor'
 import { HandLandmarksOverlay } from '../components/HandLandmarksOverlay'
 import { HandOcclusion } from '../components/HandOcclusion'
@@ -14,14 +15,18 @@ import { VirtualHand } from '../components/VirtualHand'
 import { Watermark } from '../components/Watermark'
 import { QUERY_FLAG_DEBUG } from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
+import type { SignEvent } from '../effects/events'
 import { videoFrameSource, type FrameSource } from '../hand/frameSource'
 import type { HandFrame } from '../hand/landmarks'
 import { useHandTracking } from '../hand/useHandTracking'
+import { useSecondHand } from '../hand/useSecondHand'
 import { useClickController } from '../interaction/useClickController'
+import { useHandSigns } from '../interaction/useHandSigns'
 import { useScrollController } from '../interaction/useScrollController'
 import { useSiteBridge } from '../interaction/useSiteBridge'
 import { useVirtualPointer, type PointerState } from '../interaction/useVirtualPointer'
 import { useWindowDrag } from '../interaction/useWindowDrag'
+import { needsTwoHands, type ExtraGesture } from '../shared/gestures'
 import { Channel } from '../utils/channel'
 import { hasQueryFlag } from '../utils/queryFlags'
 import type { ViewMode } from '../website/viewMode'
@@ -42,6 +47,8 @@ interface ExperienceProps {
   onToggleView?: () => void
   onExit: () => void
 }
+
+const NO_SIGNS: readonly ExtraGesture[] = []
 
 /** Runtime orchestrator: wires the independent AR subsystems together. */
 export function Experience({
@@ -78,13 +85,31 @@ export function Experience({
     return () => setVideoSource(null)
   }, [cameraActive])
 
+  // The extra hand signs, where the administrator turned any on.
+  const signs = experience.design?.extraGestures ?? NO_SIGNS
+  const twoHands = needsTwoHands(signs)
+  const secondHand = useSecondHand(handFrames)
+  const [signEvents] = useState(() => new Channel<SignEvent>())
+
   // In AR the camera belongs to the AR session; on screen it is the video element.
-  const handTracking = useHandTracking(inAR ? provider.camera : videoSource, handFrames)
-  useVirtualPointer(stageRef, handFrames, pointerStates)
+  const handTracking = useHandTracking(
+    inAR ? provider.camera : videoSource,
+    handFrames,
+    twoHands ? 2 : 1,
+  )
+  useVirtualPointer(stageRef, handFrames, pointerStates, signs.includes('pinch-pull'))
   useClickController(surfaceRef, pointerStates)
   useScrollController(surfaceRef, pointerStates)
   useSiteBridge(surfaceRef, pointerStates)
   useWindowDrag(surfaceRef, pointerStates, provider)
+  useHandSigns({
+    viewportRef: stageRef,
+    surfaceRef,
+    handFrames,
+    target: provider,
+    signs,
+    events: signEvents,
+  })
   const placement = usePlacement(provider, pointerStates)
 
   // On screen, a new session or view starts with the window in its default place.
@@ -148,7 +173,18 @@ export function Experience({
           onUnavailable={showCutout}
         />
       )}
+      {handDisplay === 'model' && twoHands && (
+        <VirtualHand
+          viewportRef={stageRef}
+          frames={secondHand}
+          renderFrames={renderFrames}
+          onUnavailable={showCutout}
+        />
+      )}
       {debug && <HandLandmarksOverlay frames={handFrames} />}
+      {live && signs.length > 0 && (
+        <EffectsLayer events={signEvents} colours={experience.design?.effectColours} />
+      )}
 
       {live && (
         <>

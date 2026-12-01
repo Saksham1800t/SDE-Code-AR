@@ -1,0 +1,10 @@
+/* Over the website and the hand, under the badge, the buttons and the pointer. */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+}

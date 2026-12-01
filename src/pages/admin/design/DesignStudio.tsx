@@ -84,6 +84,8 @@ const PARTS: Record<string, Section> = {
   arWindow: 'AR',
   arHand: 'AR',
   arCursor: 'AR',
+  extraGestures: 'AR',
+  effectColours: 'AR',
   pausedTitle: 'More',
   pausedText: 'More',
   otherPhoneTitle: 'More',

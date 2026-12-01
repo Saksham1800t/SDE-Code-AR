@@ -253,6 +253,43 @@ export const SKELETON_JOINT_COLOR = '#5eead4'
 export const SKELETON_INDEX_TIP_COLOR = '#facc15'
 export const SKELETON_THUMB_TIP_COLOR = '#f472b6'
 
+// ── Extra hand signs (only where the administrator turned them on) ─────────
+/** How long a sign must be held for its effect… */
+export const SIGN_HOLD_MS = 900
+/** …with the ring that fills meanwhile appearing after this. */
+export const SIGN_RING_AFTER_MS = 200
+/** A sign lost for less than this is still being held. */
+export const SIGN_GRACE_MS = 250
+/** After an effect, the next hold starts no sooner than this. */
+export const SIGN_COOLDOWN_MS = 2800
+/** And after pinch and pull ends: opening the hands then is not showing a sign. */
+export const SIGN_REST_AFTER_PULL_MS = 1500
+/* Finger shapes. "Reach" is the wrist-to-tip distance over wrist-to-middle-joint;
+ * "straight" is knuckle-to-tip distance over the finger's own length. */
+export const SIGN_FINGER_OUT_REACH = 1.08
+export const SIGN_FINGER_OUT_STRAIGHT = 0.88
+export const SIGN_FINGER_FOLDED_REACH = 0.95
+export const SIGN_FINGER_FOLDED_STRAIGHT = 0.8
+/** The thumb is out when its tip is this far from the index knuckle, in palm lengths. */
+export const SIGN_THUMB_OUT = 0.65
+/** A thumbs-up's thumb stands at least this upright: 1 is straight up. */
+export const SIGN_THUMB_UPRIGHT = 0.7
+/** Fingertips this far apart, on average and in palm lengths, count as spread. */
+export const SIGN_PALMS_SPREAD = 0.36
+/** How far a half heart's index finger curves from base to tip. */
+export const SIGN_HALF_HEART_BEND_DEG = 45
+/** How close the fingertips of a two-hand heart come, in palm lengths… */
+export const SIGN_HEART_TIPS_APART = 0.5
+/** …and those of palms pressed together. */
+export const SIGN_TOGETHER_APART = 0.65
+/** Pinch and pull starts only with the pinches at least this far apart… */
+export const PINCH_PULL_MIN_APART_PX = 60
+/** …and the window follows with this weight on each new measurement. */
+export const PINCH_PULL_SMOOTHING = 0.5
+/** Seconds an effect plays, and the most pixels per screen pixel it is drawn with. */
+export const EFFECT_SECONDS = 3.2
+export const EFFECT_MAX_PIXEL_RATIO = 1.5
+
 // ── Virtual cursor ─────────────────────────────────────────────────────────
 /** The cursor ignores fingertip movement smaller than this, so it holds still. */
 export const CURSOR_DEADZONE_PX = 4

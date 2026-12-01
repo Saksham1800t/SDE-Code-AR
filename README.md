@@ -148,6 +148,7 @@ Clicking part of a preview opens its setting. Nothing changes for visitors until
 | Paused     | The heading and message of a paused link                                |
 | iPhone     | The heading and message for phones without AR                           |
 | Sharing    | The title and line shown when the link is sent in a chat                |
+| Hand signs | [Extra signs](#extra-hand-signs) to turn on, and their effect colours   |
 
 The welcome message, buttons and gestures are on the phone pages. The computer screen has
 its own words, and its contact button follows the contact card. Extra buttons take a phone
@@ -352,6 +353,34 @@ to `index.html`.
 | Raise index and middle fingers, curl the others | Scroll: move the whole hand up/down |
 
 Scrolling works like touch: move up to see what is further down.
+
+### Extra hand signs
+
+These are off unless turned on for a client in the page editor; they then also appear on
+its start screen. Hold a sign for about a second, while a ring fills, and its effect
+plays over the AR view.
+
+| Sign                                         | What happens              |
+| -------------------------------------------- | ------------------------- |
+| Thumbs up                                    | Confetti                  |
+| Open palm, fingers spread                    | Fireworks                 |
+| Thumb, index and little finger out           | Floating hearts           |
+| Shaka: thumb and little finger out           | Stars                     |
+| Index finger and thumb curved into half a heart | The heart is completed |
+| Both thumbs up                               | More confetti             |
+| Both palms open                              | Fireworks everywhere      |
+| A heart made with both hands                 | A large heart             |
+| Palms pressed together                       | Flower petals             |
+| Pinch with both hands, move them apart or in | Resizes the window, at once |
+
+With a sign for two hands turned on, the app follows a second hand, which asks more of
+the phone, and both hands must be free. With pinch and pull on, pinches do not click
+while both hands are in view: bring both in before pinching. In the **Real** hand
+setting only the pointing hand shows through the website.
+
+Signs are recognised from finger shapes (`src/hand/signs.ts`, thresholds in
+[`src/config/constants.ts`](src/config/constants.ts)). The tests use poses of the 3D
+hand model, so how reliably each reads real hands has to be judged on phones.
 
 ### The website window
 

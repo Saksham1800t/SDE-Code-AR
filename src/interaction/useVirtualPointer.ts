@@ -20,16 +20,20 @@ export interface PointerState extends GestureReading {
   scrollY: number | null
 }
 
+const HIDDEN_READING: GestureReading = {
+  gesture: 'NONE',
+  pinchStarted: false,
+  pinchDistance: null,
+  scrolling: false,
+}
+
 const HIDDEN: PointerState = {
   position: null,
   livePosition: null,
   drag: null,
   handSize: null,
   scrollY: null,
-  gesture: 'NONE',
-  pinchStarted: false,
-  pinchDistance: null,
-  scrolling: false,
+  ...HIDDEN_READING,
 }
 
 /**
@@ -40,6 +44,8 @@ export function useVirtualPointer(
   viewportRef: RefObject<HTMLElement | null>,
   handFrames: Channel<HandFrame>,
   pointerStates: Channel<PointerState>,
+  /** While a second hand is in view, pinches resize the window instead of clicking. */
+  twoHandsPinch = false,
 ) {
   useEffect(() => {
     const pointer = new VirtualPointer()
@@ -48,7 +54,7 @@ export function useVirtualPointer(
     // Decided when a pinch starts: the handle then moves away from where it began.
     let drag: DragKind | null = null
 
-    return handFrames.subscribe(({ hand, frameSize: frame }) => {
+    return handFrames.subscribe(({ hand, frameSize: frame, other }) => {
       // Tracking stopped: hide at once, with no grace period.
       if (!frame) {
         pointer.reset()
@@ -67,7 +73,10 @@ export function useVirtualPointer(
       const target = hand
         ? mapVideoToViewport(hand[LANDMARK.INDEX_TIP], frame, viewport)
         : null
-      const reading = gestures.update(hand, frame, nowMs)
+      const resizing = twoHandsPinch && !!hand && !!other
+      // Forgetting the hand also means it must open again before it can click.
+      if (resizing) gestures.reset()
+      const reading = resizing ? { ...HIDDEN_READING } : gestures.update(hand, frame, nowMs)
       const pinching = reading.gesture === 'PINCH' || reading.gesture === 'PINCH_HOLD'
       const livePosition = pointer.update(target, viewport, nowMs)
       const position = aim.update(livePosition, pinching, reading.pinchDistance, nowMs)
@@ -94,5 +103,5 @@ export function useVirtualPointer(
         scrollY,
       })
     })
-  }, [viewportRef, handFrames, pointerStates])
+  }, [viewportRef, handFrames, pointerStates, twoHandsPinch])
 }

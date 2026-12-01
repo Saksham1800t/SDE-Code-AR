@@ -1,5 +1,7 @@
+import { SIGNS, signPicture } from '../../../components/pageWords'
 import { DEFAULT_ACCENT } from '../../../config/constants'
 import type { Design } from '../../../shared/design'
+import { EXTRA_GESTURES, TWO_HAND_GESTURES, type ExtraGesture } from '../../../shared/gestures'
 import { ColourChoice, Segment } from './Choices'
 import styles from './Studio.module.css'
 
@@ -11,6 +13,26 @@ interface ArPanelProps {
 /** The camera view: its badge, the website window, the hand and the pointer. */
 export function ArPanel({ design, onChange }: ArPanelProps) {
   const theirs = design.arBadge === 'client'
+  const on = design.extraGestures ?? []
+  const turn = (sign: ExtraGesture, wanted: boolean) =>
+    onChange({
+      extraGestures: EXTRA_GESTURES.filter((other) => (other === sign ? wanted : on.includes(other))),
+    })
+  const signs = (two: boolean) =>
+    EXTRA_GESTURES.filter((sign) => TWO_HAND_GESTURES.has(sign) === two).map((sign) => (
+      <label key={sign} className={styles.sign}>
+        <img src={signPicture(sign)} alt="" width="44" height="44" />
+        <span>
+          {SIGNS[sign].name}
+          <small>{SIGNS[sign].does}</small>
+        </span>
+        <input
+          type="checkbox"
+          checked={on.includes(sign)}
+          onChange={(event) => turn(sign, event.target.checked)}
+        />
+      </label>
+    ))
   return (
     <>
       <fieldset className={styles.field} data-field="arBadge">
@@ -76,8 +98,41 @@ export function ArPanel({ design, onChange }: ArPanelProps) {
           onChange={(cursorColour) => onChange({ cursorColour })}
         />
       </fieldset>
+      <fieldset className={styles.field} data-field="extraGestures">
+        <legend>Extra hand signs</legend>
+        <small>
+          Off unless you turn them on. Pointing, pinching and scrolling always work. A sign
+          is held for about a second.
+        </small>
+        <h3 className={styles.group_title}>One hand</h3>
+        {signs(false)}
+        <h3 className={styles.group_title}>Two hands</h3>
+        {signs(true)}
+        <small>
+          Two-hand signs need both hands free, so the phone has to be held by a stand or
+          someone else, and following two hands asks more of it.
+          {on.includes('pinch-pull') &&
+            ' While both hands are in view, pinching resizes the window instead of clicking.'}
+        </small>
+      </fieldset>
+
+      {on.length > 0 && (
+        <fieldset className={styles.field} data-field="effectColours">
+          <legend>Effect colours</legend>
+          <Segment<Design['effectColours']>
+            label="Effect colours"
+            choices={[
+              [undefined, 'Colourful'],
+              ['violet', 'Violet'],
+            ]}
+            value={design.effectColours}
+            onChange={(effectColours) => onChange({ effectColours })}
+          />
+        </fieldset>
+      )}
       <p className={styles.note}>
-        This picture is a drawing. Check changes to the AR view on a phone.
+        This picture is a drawing. Check changes to the AR view, and each sign, on a phone.
+        Signs also show on the start screen.
       </p>
     </>
   )
