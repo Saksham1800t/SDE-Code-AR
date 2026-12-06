@@ -7,9 +7,12 @@
 //               open one with path=/e/acme
 //   admin=ok|empty|signed-out|not-set-up   a stand-in admin server, with path=/admin
 //   design=<JSON>   the design of the client link given by api=active
+//   qrcode=1        the screen view's camera also sees this link's QR code, where
+//                   window.codeAt says (camera pixels, of 720 × 1280)
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { checkDetails, codeProblem } from '../src/shared/admin.ts'
 import { checkDesign } from '../src/shared/design.ts'
+import { qrDrawing } from '../src/utils/qrPath.ts'
 
 const options = new URLSearchParams(location.search)
 if (options.has('admin')) {
@@ -136,13 +139,30 @@ cameraCanvas.getContext('2d').drawImage(photo, 48, 240, 768, 1152)
 const textureImage = await createImageBitmap(cameraCanvas, { imageOrientation: 'flipY' })
 
 // ── Fake camera <video> stream for the screen overlay ───────────────────────
+window.codeAt = { x: 220, y: 760, side: 260, shown: true }
+function drawCode(context) {
+  const { x, y, side, shown } = window.codeAt
+  if (!shown) return
+  const { size, path, ink } = qrDrawing(`${location.origin}${location.pathname}`)
+  context.save()
+  context.translate(x, y)
+  context.scale(side / size, side / size)
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, size, size)
+  context.fillStyle = ink
+  context.fill(new Path2D(path))
+  context.restore()
+}
 window.tracks = []
 navigator.mediaDevices.getUserMedia = async () => {
   const canvas = document.createElement('canvas')
   canvas.width = 720
   canvas.height = 1280
   const context = canvas.getContext('2d')
-  const draw = () => context.drawImage(photo, 40, 160, 640, 960)
+  const draw = () => {
+    context.drawImage(photo, 40, 160, 640, 960)
+    if (options.has('qrcode')) drawCode(context)
+  }
   draw()
   setInterval(draw, 33)
   const stream = canvas.captureStream(30)

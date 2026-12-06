@@ -74,6 +74,7 @@ simulation cannot show faults in Chrome's own AR, so check those on a phone.
 | ---------------------- | -------------------------------------------------------- |
 | `?debug=1`             | Shows the debug panel and draws the hand skeleton        |
 | `?bypassDeviceCheck=1` | Skips the Android + Chrome check                         |
+| `?qr=1`                | Being tried: see [Holding a QR code](#holding-a-qr-code) |
 
 Our own experiences are listed in
 [`src/config/experiences.ts`](src/config/experiences.ts).
@@ -83,6 +84,22 @@ another unsupported browser gets a button to visit the website.
 
 **Shared links.** For `/e/<code>` the server puts the client's name, line and picture into
 the page, which is what chat apps show; they do not run the app's scripts.
+
+## Holding a QR code
+
+iPhone Safari has no WebXR, so a website cannot be placed on a surface there. Being
+tried, behind a flag: in the camera view the website stands above the client's own QR
+code (printed, or on a computer screen), follows it and grows as the phone comes nearer.
+It faces the viewer rather than tilting like an object in the room, and stays where it
+was while the code is out of view. Open on the phone:
+
+```text
+https://your-ar-app.example/e/<code>?bypassDeviceCheck=1&qr=1
+```
+
+Codes are read in the browser by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm),
+(MIT; its engine, [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp), is Apache-2.0),
+whose reader file the app serves itself; camera pictures stay on the phone.
 
 ## Client links
 

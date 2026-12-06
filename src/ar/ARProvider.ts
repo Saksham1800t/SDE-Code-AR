@@ -3,10 +3,13 @@ import type { Channel } from '../utils/channel'
 import type { Size } from './CoordinateMapper'
 import type { WindowBox, WindowChange } from './windowChange'
 
-export type ARMode = 'WEBXR' | 'FALLBACK'
+export type ARMode = 'WEBXR' | 'FALLBACK' | 'QR'
 
-/** searching: no surface seen yet. ready: aimed at a spot. placed: locked there. */
-export type PlacementState = 'searching' | 'ready' | 'placed'
+/**
+ * searching: no surface or code in view. ready: aimed at a spot. placed: locked there.
+ * unavailable: what places the window cannot work on this phone.
+ */
+export type PlacementState = 'searching' | 'ready' | 'placed' | 'unavailable'
 
 /** Where the window sits on screen, relative to its starting place and size. */
 export interface ScreenPlacement {
@@ -51,6 +54,11 @@ export interface ARProvider {
   /** Must be called straight from a tap: browsers require that for AR. */
   start(options: ARStartOptions): Promise<void>
   stop(): Promise<void>
+  /**
+   * For a provider that places the window by what the screen view's camera sees. Call
+   * the returned function when the picture goes away.
+   */
+  watch?(video: HTMLVideoElement): () => void
   /** The size the window next appears in, as a share of the usual one. */
   setStartSize(share: number): void
   /** Locks the surface where it is aimed. False if there is nowhere to put it yet. */

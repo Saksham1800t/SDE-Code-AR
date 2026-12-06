@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useAR } from '../ar/useAR'
 import { brandBrowserTab } from '../components/pageLook'
 import { UnsupportedBrowser } from '../components/UnsupportedBrowser'
-import { QUERY_FLAG_BYPASS_DEVICE_CHECK, QUERY_PARAM_SITE } from '../config/constants'
+import {
+  QUERY_FLAG_BYPASS_DEVICE_CHECK,
+  QUERY_FLAG_QR_ANCHOR,
+  QUERY_PARAM_SITE,
+} from '../config/constants'
 import type { ExperienceDefinition } from '../config/experiences'
 import { findSupportIssue, readBrowserEnvironment } from '../utils/deviceSupport'
 import { hasQueryFlag, queryParam } from '../utils/queryFlags'
@@ -35,7 +39,8 @@ export function ExperienceEntry({ experience }: { experience: ExperienceDefiniti
   const [siteView, setSiteView] = useState<ViewMode>(experience.view ?? 'desktop')
   // Held here so the Start button itself can open AR, which needs a tap.
   const surfaceRef = useRef<HTMLDivElement>(null)
-  const ar = useAR(surfaceRef)
+  const [anchor] = useState(() => (hasQueryFlag(QUERY_FLAG_QR_ANCHOR) ? experience.id : null))
+  const ar = useAR(surfaceRef, anchor)
 
   useEffect(() => brandBrowserTab(experience), [experience])
 

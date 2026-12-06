@@ -125,6 +125,12 @@ export function Experience({
   })
   const windowBox = useCallback(() => surfaceRef.current?.getBoundingClientRect() ?? null, [surfaceRef])
   const placement = usePlacement(provider, pointerStates)
+  const byCode = provider.mode === 'QR'
+
+  // A provider that places the window by the camera's picture is given it.
+  useEffect(() => {
+    if (cameraActive && videoRef.current) return provider.watch?.(videoRef.current)
+  }, [cameraActive, provider])
 
   // On screen, a new session or view starts with the window in its default place.
   // Runs after the surface has subscribed to the provider's layouts.
@@ -223,6 +229,13 @@ export function Experience({
                     </button>
                   </>
                 )}
+              </div>
+            )}
+            {byCode && cameraActive && placement !== 'placed' && (
+              <div className={styles.notice} role="status">
+                {placement === 'unavailable'
+                  ? 'This phone cannot read the QR code'
+                  : 'Point your camera at the QR code, low in the picture'}
               </div>
             )}
             {onScreen && ar.failed && (

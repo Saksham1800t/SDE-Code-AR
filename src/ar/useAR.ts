@@ -1,12 +1,28 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react'
+import { isCodeFor } from '../qr/codeFor'
+import { watchCodes } from '../qr/watchCodes'
 import { isWebXRSupported, type ARProvider } from './ARProvider'
 import { OverlayProvider } from './OverlayProvider'
+import { QrAnchorProvider } from './QrAnchorProvider'
 
 export type ARStatus = 'overlay' | 'starting' | 'webxr'
 
-/** Chooses between WebXR and the screen overlay, falling back automatically. */
-export function useAR(surfaceRef: RefObject<HTMLElement | null>) {
-  const [overlay] = useState(() => new OverlayProvider())
+/**
+ * Chooses between WebXR and the screen view, falling back automatically.
+ *
+ * @param anchor the experience whose QR code the screen view holds the website above,
+ * or null to float it freely.
+ */
+export function useAR(surfaceRef: RefObject<HTMLElement | null>, anchor: string | null) {
+  const [overlay] = useState<ARProvider>(() =>
+    anchor === null
+      ? new OverlayProvider()
+      : new QrAnchorProvider({
+          surface: surfaceRef,
+          matches: (text) => isCodeFor(anchor, text),
+          watch: watchCodes,
+        }),
+  )
   const [webxr, setWebXR] = useState<ARProvider | null>(null)
   const [status, setStatus] = useState<ARStatus>('overlay')
   const [failed, setFailed] = useState(false)

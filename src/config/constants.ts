@@ -46,6 +46,8 @@ export const CONTACT_SUBJECT = `${BRAND_NAME} for my website`
 // ── URL query flags (enabled with `?name=1`) ───────────────────────────────
 export const QUERY_FLAG_DEBUG = 'debug'
 export const QUERY_FLAG_BYPASS_DEVICE_CHECK = 'bypassDeviceCheck'
+/** `?qr=1`: without AR, holds the website above the experience's QR code. Being tried. */
+export const QUERY_FLAG_QR_ANCHOR = 'qr'
 /** In development only: `?site=<address>` shows another website, for testing. */
 export const QUERY_PARAM_SITE = 'site'
 
@@ -204,6 +206,27 @@ export const AR_WINDOW_MIN_WIDTH_M = 0.15
 export const AR_WINDOW_MAX_WIDTH_M = 4
 export const AR_WINDOW_MIN_DISTANCE_M = 0.25
 export const AR_WINDOW_MAX_DISTANCE_M = 5
+
+// ── Holding the window above a QR code (without AR) ────────────────────────
+/** Longer side of the camera pictures searched for codes: small codes need detail. */
+export const QR_SCAN_INPUT_MAX_SIDE = 1280
+/** Rest between one search and the next, which also spares the battery. */
+export const QR_SCAN_INTERVAL_MS = 70
+/** The code counts as lost when unseen this long. */
+export const QR_LOST_AFTER_MS = 900
+/** The window's width, in widths of the code on screen… */
+export const QR_WINDOW_PER_CODE = 4.5
+/** …and the space under it, above the code, in the same measure. */
+export const QR_WINDOW_GAP = 0.35
+/** Limits of the window's drawn size, as a share of its own. */
+export const QR_WINDOW_MIN_SCALE = 0.25
+export const QR_WINDOW_MAX_SCALE = 3
+/** As it follows the code, the window is no wider than this share of the screen… */
+export const QR_WINDOW_MAX_SCREEN_SHARE = 0.96
+/** …and its top stays this far down it: below the badge, with room for the view button. */
+export const QR_WINDOW_TOP_PX = 108
+/** How quickly the window follows the code: higher is steadier but slower. */
+export const QR_ANCHOR_SMOOTHING_MS = 110
 
 // ── Animation ──────────────────────────────────────────────────────────────
 /** Animations advance at least this often, even if animation frames pause. */
