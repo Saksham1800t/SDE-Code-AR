@@ -1,8 +1,9 @@
 /*
  * SDE View hand controls.
  *
- * Add this to a website so that visitors can point at it, click it and scroll it by
- * hand while it is shown inside the SDE View app. It does nothing anywhere else.
+ * Add this to a website so that visitors can point at it, click it, scroll it and go
+ * back a page by hand while it is shown inside the SDE View app. It does nothing
+ * anywhere else.
  * Load it from the app's own address:
  *
  *   <script src="https://your-ar-app.example/ar-bridge.js"></script>
@@ -174,6 +175,13 @@
     }
     if (message.type === 'leave') {
       hover(null, 0, 0)
+      return
+    }
+    if (message.type === 'back') {
+      // Only this page's own history. A plain history.back() from the first page of a
+      // frame would take the whole app back instead, so without the Navigation API
+      // (Chrome has it) nothing happens.
+      if (window.navigation?.canGoBack) window.navigation.back()
       return
     }
     // Positions arrive as shares of this frame's width and height.

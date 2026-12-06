@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import type { ARController } from '../ar/useAR'
 import { usePlacement } from '../ar/usePlacement'
 import type { CameraState } from '../components/cameraState'
@@ -100,8 +108,12 @@ export function Experience({
   useVirtualPointer(stageRef, handFrames, pointerStates, signs.includes('pinch-pull'))
   useClickController(surfaceRef, pointerStates)
   useScrollController(surfaceRef, pointerStates)
-  useSiteBridge(surfaceRef, pointerStates)
+  const goBack = useSiteBridge(surfaceRef, pointerStates)
   useWindowDrag(surfaceRef, pointerStates, provider)
+  const signActions = useMemo(
+    () => ({ putBack: () => provider.putBack(), back: goBack }),
+    [provider, goBack],
+  )
   useHandSigns({
     viewportRef: stageRef,
     surfaceRef,
@@ -109,7 +121,9 @@ export function Experience({
     target: provider,
     signs,
     events: signEvents,
+    actions: signActions,
   })
+  const windowBox = useCallback(() => surfaceRef.current?.getBoundingClientRect() ?? null, [surfaceRef])
   const placement = usePlacement(provider, pointerStates)
 
   // On screen, a new session or view starts with the window in its default place.
@@ -183,7 +197,11 @@ export function Experience({
       )}
       {debug && <HandLandmarksOverlay frames={handFrames} />}
       {live && signs.length > 0 && (
-        <EffectsLayer events={signEvents} colours={experience.design?.effectColours} />
+        <EffectsLayer
+          events={signEvents}
+          colours={experience.design?.effectColours}
+          getWindow={windowBox}
+        />
       )}
 
       {live && (

@@ -10,6 +10,8 @@ interface EffectsLayerProps {
   events: Channel<SignEvent>
   /** Effects are colourful unless violet is chosen. */
   colours: 'violet' | undefined
+  /** Where the website window is on screen now, in pixels, if it is. */
+  getWindow: () => { x: number; y: number; width: number; height: number } | null
 }
 
 type Ring = Extract<SignEvent, { type: 'ring' }>
@@ -18,7 +20,7 @@ type Ring = Extract<SignEvent, { type: 'ring' }>
  * The ring and the effects of hand signs, over everything the camera view shows. It
  * draws only while there is something to draw.
  */
-export function EffectsLayer({ events, colours }: EffectsLayerProps) {
+export function EffectsLayer({ events, colours, getWindow }: EffectsLayerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -46,8 +48,16 @@ export function EffectsLayer({ events, colours }: EffectsLayerProps) {
       // The effects are laid out on a screen whose shorter side is `UNIT` wide.
       const unit = Math.min(width, height) / UNIT || 1
       g.setTransform(ratio * unit, 0, 0, ratio * unit, 0, 0)
-      const screen = { width: width / unit, height: height / unit }
       const scaled = ({ x, y }: { x: number; y: number }) => ({ x: x / unit, y: y / unit })
+      const box = getWindow()
+      const screen = {
+        width: width / unit,
+        height: height / unit,
+        window:
+          box && box.width > 0 && box.height > 0
+            ? { ...scaled(box), width: box.width / unit, height: box.height / unit }
+            : null,
+      }
 
       playing = playing.filter(({ startedMs }) => nowMs - startedMs < EFFECT_SECONDS * 1000)
       for (const { shot, startedMs } of playing) {
@@ -72,20 +82,33 @@ export function EffectsLayer({ events, colours }: EffectsLayerProps) {
       } else if (event.type === 'pull') {
         pull = event.ends
       } else {
-        ring = null
         count += 1
-        const { sign, center, hands } = event
         const unit = Math.min(canvas.clientWidth, canvas.clientHeight) / UNIT || 1
         const scaled = ({ x, y }: { x: number; y: number }) => ({ x: x / unit, y: y / unit })
-        playing.push({
-          shot: {
-            sign,
-            from: scaled(center),
-            hands: hands.map((hand) => hand.map(scaled)),
-            seed: count * 977 + 13,
-          },
-          startedMs: performance.now(),
-        })
+        if (event.type === 'swipe') {
+          playing.push({
+            shot: {
+              sign: 'swipe-back',
+              from: scaled(event.from),
+              to: scaled(event.to),
+              hands: [],
+              seed: count,
+            },
+            startedMs: performance.now(),
+          })
+        } else {
+          ring = null
+          const { sign, center, hands } = event
+          playing.push({
+            shot: {
+              sign,
+              from: scaled(center),
+              hands: hands.map((hand) => hand.map(scaled)),
+              seed: count * 977 + 13,
+            },
+            startedMs: performance.now(),
+          })
+        }
       }
       redraw()
     })
@@ -94,7 +117,7 @@ export function EffectsLayer({ events, colours }: EffectsLayerProps) {
       unsubscribe()
       cancel?.()
     }
-  }, [events, colours])
+  }, [events, colours, getWindow])
 
   return <canvas ref={canvasRef} className={styles.layer} aria-hidden="true" />
 }

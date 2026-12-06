@@ -9,3 +9,5 @@ export type SignEvent =
   | { type: 'fire'; sign: HeldSign; center: Point; hands: Point[][] }
   /** Pinch and pull: the two pinches, or null once it ends. */
   | { type: 'pull'; ends: [Point, Point] | null }
+  /** A swipe to the right counted: where the hand rested, and where it has got to. */
+  | { type: 'swipe'; from: Point; to: Point }

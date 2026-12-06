@@ -3,6 +3,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
+  Quaternion,
   RingGeometry,
   Scene,
   Vector3,
@@ -17,6 +18,7 @@ import {
   AR_PLACE_ARM_MS,
   AR_RETICLE_COLOR,
   AR_RETICLE_RADIUS_M,
+  WINDOW_HOME_MS,
 } from '../config/constants'
 import { Channel } from '../utils/channel'
 import type { ARProvider, ARStartOptions, PlacementState, SurfaceLayout } from './ARProvider'
@@ -28,7 +30,7 @@ import {
   surfaceTransform,
   type Fit,
 } from './surfaceMath'
-import type { WindowChange } from './windowChange'
+import { clamp, type WindowChange } from './windowChange'
 import { XRCameraFrames } from './XRCameraFrames'
 
 const HIDDEN: SurfaceLayout = { visible: false, transform: null, screen: null }
@@ -52,6 +54,8 @@ interface Placed {
   fromAnchor: Matrix4
   /** The window was moved: `fromAnchor` must be recalculated. */
   moved: boolean
+  /** Where it first appeared, which the fist brings it back to. */
+  home: { matrix: Matrix4; fromAnchor: Matrix4; metersPerPixel: number }
 }
 
 /** Everything that lives exactly as long as one AR session. */
@@ -81,6 +85,8 @@ export class WebXRProvider implements ARProvider {
   private startSize = 1
   private latestView: XRView | null = null
   private adjusting: { matrix: Matrix4; metersPerPixel: number } | null = null
+  /** A glide back to where the window first appeared, from where it was. */
+  private homing: { startMs: number; matrix: Matrix4; metersPerPixel: number } | null = null
 
   get camera(): XRCameraFrames | null {
     return this.running?.camera ?? null
@@ -172,8 +178,16 @@ export class WebXRProvider implements ARProvider {
     if (this.session) this.setPlacement('searching')
   }
 
+  putBack(): void {
+    const placed = this.placed
+    if (!placed) return
+    this.adjusting = null
+    this.homing = { startMs: performance.now(), matrix: placed.matrix.clone(), metersPerPixel: placed.metersPerPixel }
+  }
+
   beginAdjust(): void {
     if (!this.placed) return
+    this.homing = null
     const { matrix, metersPerPixel } = this.placed
     this.adjusting = { matrix: matrix.clone(), metersPerPixel }
   }
@@ -256,12 +270,18 @@ export class WebXRProvider implements ARProvider {
       size,
       scaledFit(running.options.isLarge() ? DESKTOP_FIT : STANDARD_FIT, this.startSize),
     )
+    const fromAnchor = spot.clone().invert().multiply(surface.matrix)
     const placed: Placed = {
       matrix: surface.matrix,
       metersPerPixel: surface.widthM / size.width,
       anchor: null,
-      fromAnchor: spot.clone().invert().multiply(surface.matrix),
+      fromAnchor,
       moved: false,
+      home: {
+        matrix: surface.matrix.clone(),
+        fromAnchor: fromAnchor.clone(),
+        metersPerPixel: surface.widthM / size.width,
+      },
     }
     this.placed = placed
     this.setPlacement('placed')
@@ -286,6 +306,7 @@ export class WebXRProvider implements ARProvider {
     const size = running.options.surfaceSize()
     if (!placed || !size) return HIDDEN
 
+    if (this.homing) this.glideHome(frame, space, placed)
     if (placed.anchor && frame.trackedAnchors?.has(placed.anchor)) {
       const pose = frame.getPose(placed.anchor.anchorSpace, space)
       if (pose) {
@@ -310,10 +331,41 @@ export class WebXRProvider implements ARProvider {
     return transform ? { visible: true, transform, screen: null } : HIDDEN
   }
 
+  /** One frame of the glide back to where the window first appeared. */
+  private glideHome(frame: XRFrame, space: XRReferenceSpace, placed: Placed): void {
+    const homing = this.homing!
+    const progress = clamp((performance.now() - homing.startMs) / WINDOW_HOME_MS, 0, 1)
+    const eased = 1 - (1 - progress) ** 3
+    // Home as it is now: the anchor may have corrected itself since the window was placed.
+    let home = placed.home.matrix
+    if (placed.anchor && frame.trackedAnchors?.has(placed.anchor)) {
+      const pose = frame.getPose(placed.anchor.anchorSpace, space)
+      if (pose) home = new Matrix4().fromArray(pose.transform.matrix).multiply(placed.home.fromAnchor)
+    }
+    const parts = (matrix: Matrix4) => {
+      const part = { position: new Vector3(), turn: new Quaternion(), scale: new Vector3() }
+      matrix.decompose(part.position, part.turn, part.scale)
+      return part
+    }
+    const from = parts(homing.matrix)
+    const to = parts(home)
+    placed.matrix.compose(
+      from.position.lerp(to.position, eased),
+      from.turn.slerp(to.turn, eased),
+      from.scale.lerp(to.scale, eased),
+    )
+    placed.metersPerPixel =
+      homing.metersPerPixel + (placed.home.metersPerPixel - homing.metersPerPixel) * eased
+    // The anchor handling that follows takes this as the window's own pose.
+    placed.moved = true
+    if (progress >= 1) this.homing = null
+  }
+
   /** Drops what is known about the placed window, without calling into the session. */
   private forgetPlacement(): void {
     this.placed = null
     this.adjusting = null
+    this.homing = null
     this.placeRequested = false
   }
 

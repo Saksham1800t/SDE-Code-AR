@@ -3,6 +3,7 @@ import {
   WINDOW_BAR_MARGIN_TOP_PX,
   WINDOW_BAR_MARGIN_X_PX,
   WINDOW_BAR_OFFSET_PX,
+  WINDOW_HOME_MS,
   WINDOW_MAX_DISTANCE,
   WINDOW_MAX_SIZE,
   WINDOW_MIN_DISTANCE,
@@ -53,6 +54,8 @@ export class OverlayProvider implements ARProvider {
   private window = START
   private startSize = START.size
   private adjusting: { from: Window; box: WindowBox } | null = null
+  /** The animation frame of a glide back, while there is one. */
+  private homing: number | null = null
 
   async initialize(): Promise<boolean> {
     return true
@@ -62,7 +65,9 @@ export class OverlayProvider implements ARProvider {
     this.update()
   }
 
-  async stop(): Promise<void> {}
+  async stop(): Promise<void> {
+    this.stopHoming()
+  }
 
   placeSurface(): boolean {
     return true
@@ -74,12 +79,46 @@ export class OverlayProvider implements ARProvider {
 
   /** Back to the starting size and place. */
   resetPlacement(): void {
+    this.stopHoming()
     this.window = { ...START, size: this.startSize }
     this.adjusting = null
     this.update()
   }
 
+  putBack(): void {
+    this.stopHoming()
+    this.adjusting = null
+    const from = this.window
+    const to: Window = { ...START, size: this.startSize }
+    if (typeof requestAnimationFrame !== 'function') {
+      this.window = to
+      this.update()
+      return
+    }
+    const began = performance.now()
+    const step = (now: number) => {
+      const progress = clamp((now - began) / WINDOW_HOME_MS, 0, 1)
+      const eased = 1 - (1 - progress) ** 3
+      const part = (a: number, b: number) => a + (b - a) * eased
+      this.window = {
+        x: part(from.x, to.x),
+        y: part(from.y, to.y),
+        size: part(from.size, to.size),
+        distance: part(from.distance, to.distance),
+      }
+      this.update()
+      this.homing = progress < 1 ? requestAnimationFrame(step) : null
+    }
+    this.homing = requestAnimationFrame(step)
+  }
+
+  private stopHoming(): void {
+    if (this.homing !== null) cancelAnimationFrame(this.homing)
+    this.homing = null
+  }
+
   beginAdjust(box: WindowBox): void {
+    this.stopHoming()
     this.adjusting = { from: this.window, box }
   }
 

@@ -10,6 +10,8 @@ import type { Scrollable } from './ScrollController'
 export type BridgeMessage = { source: 'ar-web' } & (
   | { type: 'hello' }
   | { type: 'leave' }
+  /** Back one page of the website, if it has one. */
+  | { type: 'back' }
   | ({ type: 'point'; click: boolean } & FramePoint)
   /** `dy` is a share of the frame's height. */
   | ({ type: 'scroll'; dy: number } & FramePoint)
@@ -42,6 +44,11 @@ export class SiteBridge {
       this.pointing = false
       this.frame.send({ source: 'ar-web', type: 'leave' })
     }
+  }
+
+  /** Asks the website to go back a page. */
+  back(): void {
+    this.frame.send({ source: 'ar-web', type: 'back' })
   }
 
   /** Something the scroll controller can scroll: the website under `position`. */

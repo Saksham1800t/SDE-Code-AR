@@ -10,6 +10,7 @@ import {
   SIGN_FINGER_FOLDED_STRAIGHT,
   SIGN_FINGER_OUT_REACH,
   SIGN_FINGER_OUT_STRAIGHT,
+  SIGN_FLAT_PINCH_APART,
   SIGN_HALF_HEART_BEND_DEG,
   SIGN_HEART_TIPS_APART,
   SIGN_PALMS_SPREAD,
@@ -96,6 +97,23 @@ function isOpenPalm({ at, palm, out, thumbOut, distance }: Shape): boolean {
   )
 }
 
+/** All four fingers and the thumb closed in. */
+function isFist({ folded, thumbOut }: Shape): boolean {
+  return folded.every(Boolean) && !thumbOut
+}
+
+/**
+ * Index, middle, ring and little finger all straight: the hand a swipe is made with.
+ * Not while pinching, which is how a window is dragged.
+ */
+export function isFlatHand(hand: Hand, frame: Size): boolean {
+  const { out, distance, palm } = shapeOf(hand, frame)
+  return (
+    out.every(Boolean) &&
+    distance(LANDMARK.THUMB_TIP, LANDMARK.INDEX_TIP) > palm * SIGN_FLAT_PINCH_APART
+  )
+}
+
 function isLoveYou({ out, folded, thumbOut }: Shape): boolean {
   return thumbOut && out[0] && folded[1] && folded[2] && out[3]
 }
@@ -156,8 +174,8 @@ function isPalmsTogether(pair: Pair): boolean {
   )
 }
 
-/** The signs held still to set off an effect. Pinch and pull acts at once instead. */
-export type HeldSign = Exclude<ExtraGesture, 'pinch-pull'>
+/** The signs held still to act. Pinch and pull, and the swipe, act as they are made. */
+export type HeldSign = Exclude<ExtraGesture, 'pinch-pull' | 'swipe-back'>
 
 const ONE_HAND: [HeldSign, (hand: Shape) => boolean][] = [
   ['thumbs-up', isThumbsUp],
@@ -165,6 +183,7 @@ const ONE_HAND: [HeldSign, (hand: Shape) => boolean][] = [
   ['love-you', isLoveYou],
   ['shaka', isShaka],
   ['half-heart', isHalfHeart],
+  ['fist', isFist],
 ]
 
 const TWO_HANDS: [HeldSign, (pair: Pair) => boolean][] = [

@@ -1,7 +1,12 @@
 import { SIGNS, signPicture } from '../../../components/pageWords'
 import { DEFAULT_ACCENT } from '../../../config/constants'
 import type { Design } from '../../../shared/design'
-import { EXTRA_GESTURES, TWO_HAND_GESTURES, type ExtraGesture } from '../../../shared/gestures'
+import {
+  EXTRA_GESTURES,
+  SITE_SCRIPT_GESTURES,
+  TWO_HAND_GESTURES,
+  type ExtraGesture,
+} from '../../../shared/gestures'
 import { ColourChoice, Segment } from './Choices'
 import styles from './Studio.module.css'
 
@@ -25,6 +30,9 @@ export function ArPanel({ design, onChange }: ArPanelProps) {
         <span>
           {SIGNS[sign].name}
           <small>{SIGNS[sign].does}</small>
+          {SITE_SCRIPT_GESTURES.has(sign) && (
+            <small>Only on websites that include the hand control script.</small>
+          )}
         </span>
         <input
           type="checkbox"
@@ -101,8 +109,9 @@ export function ArPanel({ design, onChange }: ArPanelProps) {
       <fieldset className={styles.field} data-field="extraGestures">
         <legend>Extra hand signs</legend>
         <small>
-          Off unless you turn them on. Pointing, pinching and scrolling always work. A sign
-          is held for about a second.
+          Off unless you turn them on. Pointing, pinching and scrolling always work. Most
+          signs are held for about a second; the swipe, and pinch and pull, act as they are
+          made.
         </small>
         <h3 className={styles.group_title}>One hand</h3>
         {signs(false)}

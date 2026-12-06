@@ -57,6 +57,8 @@ export interface ARProvider {
   placeSurface(): boolean
   /** Unlocks the surface so it can be placed again. */
   resetPlacement(): void
+  /** Glides the window back to where it first appeared, at its first size. */
+  putBack(): void
   /** Starts moving or resizing the window; `adjust` is relative to this moment. */
   beginAdjust(box: WindowBox): void
   adjust(change: WindowChange): void

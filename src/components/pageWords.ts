@@ -26,6 +26,8 @@ export const SIGNS: Record<ExtraGesture, { name: string; does: string }> = {
   'pinch-pull': { name: 'Pinch and pull', does: 'Resizes the window' },
   'hand-heart': { name: 'Hand heart', does: 'A large heart' },
   'palms-together': { name: 'Palms together', does: 'Flower petals' },
+  fist: { name: 'Fist', does: 'Puts the window back' },
+  'swipe-back': { name: 'Swipe right', does: 'Goes back a page' },
 }
 export const signPicture = (sign: ExtraGesture) => `/signs/${sign}.webp`
 

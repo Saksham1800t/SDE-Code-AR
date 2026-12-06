@@ -77,6 +77,8 @@ check('scroll position moves', target.scrollTop === 50, target.scrollTop)
 over = { u: 0.9, v: 0.9 }
 target.scrollBy({ top: -20 })
 check('a scroll keeps its starting place', sent.at(-1).u === 0.5 && sent.at(-1).dy === -0.1)
+bridge.back()
+check('going back is sent, whatever the pointer does', sent.at(-1).type === 'back' && sent.at(-1).source === 'ar-web' && Object.keys(sent.at(-1)).length === 2)
 check('messages name the app', sent.every((x) => x.source === 'ar-web'))
 
 console.log(`\n${passed}/${passed + failed} passed`)

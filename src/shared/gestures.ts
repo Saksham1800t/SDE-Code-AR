@@ -14,9 +14,14 @@ export const EXTRA_GESTURES = [
   'pinch-pull',
   'hand-heart',
   'palms-together',
+  'fist',
+  'swipe-back',
 ] as const
 
 export type ExtraGesture = (typeof EXTRA_GESTURES)[number]
+
+/** Signs that need the website to include the hand control script, to do anything. */
+export const SITE_SCRIPT_GESTURES: ReadonlySet<ExtraGesture> = new Set(['swipe-back'])
 
 /** Signs that need both hands in view. */
 export const TWO_HAND_GESTURES: ReadonlySet<ExtraGesture> = new Set([

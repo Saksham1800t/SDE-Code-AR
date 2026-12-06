@@ -1,5 +1,6 @@
 import {
   SIGN_COOLDOWN_MS,
+  SIGN_FIST_HOLD_MS,
   SIGN_GRACE_MS,
   SIGN_HOLD_MS,
   SIGN_RING_AFTER_MS,
@@ -41,12 +42,13 @@ export class SignHold {
       return { progress: null, fired: null }
     }
     const heldMs = nowMs - this.sinceMs
-    if (seen && heldMs >= SIGN_HOLD_MS) {
+    const holdMs = this.sign === 'fist' ? SIGN_FIST_HOLD_MS : SIGN_HOLD_MS
+    if (seen && heldMs >= holdMs) {
       this.done = true
       this.restUntilMs = nowMs + SIGN_COOLDOWN_MS
       return { progress: null, fired: seen }
     }
-    const share = (heldMs - SIGN_RING_AFTER_MS) / (SIGN_HOLD_MS - SIGN_RING_AFTER_MS)
+    const share = (heldMs - SIGN_RING_AFTER_MS) / (holdMs - SIGN_RING_AFTER_MS)
     return { progress: share > 0 ? Math.min(share, 1) : null, fired: null }
   }
 

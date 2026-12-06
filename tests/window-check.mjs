@@ -111,6 +111,24 @@ for (const [name, change] of [
   check('screen: farther looks smaller', near(last().scale, 0.5), last().scale)
 }
 
+// The fist: the window comes back to where it began, at its first size.
+{
+  const { overlay, last } = screen()
+  overlay.beginAdjust(box)
+  overlay.adjust({ moveX: 80, moveY: -50, size: 1.8, distance: 1 })
+  overlay.endAdjust()
+  check('screen: moved and enlarged first', last().x === 80 && near(last().scale, 1.8))
+  overlay.putBack()
+  check('screen: put back, it is where it began', last().x === 0 && last().y === 0 && last().scale === 1, JSON.stringify(last()))
+  overlay.setStartSize(C.WINDOW_START_SIZES.small)
+  overlay.beginAdjust(box)
+  overlay.adjust({ moveX: 30, moveY: 0, size: 2, distance: 1 })
+  overlay.putBack()
+  check('screen: and at its own first size', near(last().scale, C.WINDOW_START_SIZES.small) && last().x === 0, last().scale)
+  overlay.adjust({ moveX: 500, moveY: 0, size: 1, distance: 1 })
+  check('screen: a drag cannot carry on after it', last().x === 0)
+}
+
 // AR: moving on screen moves the window that far on screen.
 const size = { width: 960, height: 600 }
 const camera = new PerspectiveCamera(65, viewport.width / viewport.height, 0.01, 20)

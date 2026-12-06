@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { SITE_HELLO_INTERVAL_MS, SITE_LOST_AFTER_MS } from '../config/constants'
 import type { Channel } from '../utils/channel'
 import { pointInFrame, type Corners } from './frameMapping'
@@ -12,11 +12,13 @@ const CONNECTED_ATTRIBUTE = 'data-hands'
 /**
  * Lets the hand point at, click and scroll another website inside `surfaceRef`, if that
  * website includes the app's script. Others never answer, and are left alone.
+ * @returns a function that asks the website to go back a page.
  */
 export function useSiteBridge(
   surfaceRef: RefObject<HTMLElement | null>,
   pointerStates: Channel<PointerState>,
-) {
+): () => void {
+  const goBack = useRef<() => void>(() => {})
   useEffect(() => {
     const surface = surfaceRef.current
     if (!surface) return
@@ -77,6 +79,7 @@ export function useSiteBridge(
       },
       send,
     })
+    goBack.current = () => bridge.back()
     const scroller = new ScrollController(
       () => null,
       (point) => bridge.scrollableAt(point),
@@ -90,6 +93,7 @@ export function useSiteBridge(
     )
 
     return () => {
+      goBack.current = () => {}
       unsubscribe()
       scroller.reset()
       bridge.point(null, false)
@@ -98,4 +102,5 @@ export function useSiteBridge(
       surface.removeAttribute(CONNECTED_ATTRIBUTE)
     }
   }, [surfaceRef, pointerStates])
+  return useCallback(() => goBack.current(), [])
 }

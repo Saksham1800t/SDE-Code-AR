@@ -33,13 +33,22 @@ export type Palette = (typeof COLOURS)['colourful']
 export const palette = (choice: 'violet' | undefined): Palette => COLOURS[choice ?? 'colourful']
 
 export interface Shot {
-  sign: HeldSign
-  /** The middle of the hands that set it off. */
+  sign: HeldSign | 'swipe-back'
+  /** The middle of the hands that set it off, or where a swipe began. */
   from: Point
-  /** Their landmarks. */
+  /** Where a swipe has got to. */
+  to?: Point
+  /** The landmarks of the hands. */
   hands: Point[][]
   /** Makes each effect's scattering its own, and the same on every frame. */
   seed: number
+}
+
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 interface Scene {
@@ -48,6 +57,8 @@ interface Scene {
   t: number
   width: number
   height: number
+  /** The website window as it is now, if it is on screen. */
+  window: Rect | null
   shot: Shot
   random: () => number
   colours: Palette
@@ -55,6 +66,26 @@ interface Scene {
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value))
 const smooth = (value: number) => value * value * (3 - 2 * value)
+/** Goes a little past 1 before settling there. */
+const overshoot = (value: number) => 1 + 2.70158 * (value - 1) ** 3 + 1.70158 * (value - 1) ** 2
+
+const EDGE_COLOUR = '#c9a2ff'
+const BADGE_COLOUR = 'rgba(109,31,196,.96)'
+
+/** A chevron pointing left, centred on a point. */
+function chevron(g: CanvasRenderingContext2D, x: number, y: number, size: number, alpha: number) {
+  g.save()
+  g.globalAlpha = clamp(alpha)
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = size * 0.45
+  g.lineCap = g.lineJoin = 'round'
+  g.beginPath()
+  g.moveTo(x + size * 0.45, y - size)
+  g.lineTo(x - size * 0.55, y)
+  g.lineTo(x + size * 0.45, y + size)
+  g.stroke()
+  g.restore()
+}
 
 function seeded(seed: number): () => number {
   let state = (Math.floor(seed) % 2147483646) + 1
@@ -272,7 +303,82 @@ function completeHeart(scene: Scene) {
   if (t > 1.1) heartBurst(scene, cx, cy, t - 1.1, fade)
 }
 
-const EFFECTS: Record<HeldSign, (scene: Scene) => void> = {
+/** The window is sliding back: a ring and an outline spread from it once it arrives. */
+function windowHome({ g, t, window }: Scene) {
+  const spread = clamp((t - 0.45) / 0.75)
+  if (!window || spread <= 0 || spread >= 1) return
+  g.save()
+  g.strokeStyle = EDGE_COLOUR
+  g.globalAlpha = (1 - spread) * 0.85
+  g.lineWidth = 5 - 3 * spread
+  g.beginPath()
+  g.arc(
+    window.x + window.width / 2,
+    window.y + window.height / 2,
+    (Math.hypot(window.width, window.height) / 2) * 0.64 + spread * 110,
+    0,
+    Math.PI * 2,
+  )
+  g.stroke()
+  g.lineWidth = 3
+  g.beginPath()
+  g.roundRect(
+    window.x - spread * 6,
+    window.y - spread * 6,
+    window.width + spread * 12,
+    window.height + spread * 12,
+    10 + spread * 6,
+  )
+  g.stroke()
+  g.restore()
+}
+
+/** A light trail behind the hand, and an arrow badge at the window's edge. */
+function swipeBack({ g, t, width, height, window, shot }: Scene) {
+  const from = shot.from
+  const to = shot.to ?? from
+  const trail = clamp(1 - t / 0.5)
+  if (trail > 0 && Math.hypot(to.x - from.x, to.y - from.y) > 1) {
+    const line = g.createLinearGradient(from.x, from.y, to.x, to.y)
+    line.addColorStop(0, 'rgba(255,255,255,0)')
+    line.addColorStop(1, 'rgba(255,255,255,.9)')
+    g.save()
+    g.lineCap = 'round'
+    g.beginPath()
+    g.moveTo(from.x, from.y)
+    g.lineTo(to.x, to.y)
+    // A wide faint line under a narrow one glows, far more cheaply than a shadow would.
+    g.globalAlpha = trail * 0.3
+    g.strokeStyle = EDGE_COLOUR
+    g.lineWidth = 24
+    g.stroke()
+    g.globalAlpha = trail
+    g.strokeStyle = line
+    g.lineWidth = 11
+    g.stroke()
+    g.restore()
+  }
+  const alpha = clamp((1.5 - t) * 2.5)
+  if (alpha <= 0) return
+  const size = overshoot(clamp(t / 0.3))
+  const x = Math.max(window ? window.x + 2 : 0, 30)
+  const y = window ? window.y + window.height / 2 : height / 2
+  g.save()
+  g.globalAlpha = alpha
+  g.fillStyle = BADGE_COLOUR
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = 3
+  g.beginPath()
+  g.arc(Math.min(x, width - 30), y, 25 * size, 0, Math.PI * 2)
+  g.fill()
+  g.stroke()
+  g.restore()
+  chevron(g, Math.min(x, width - 30), y, 10 * size, alpha)
+}
+
+const EFFECTS: Record<HeldSign | 'swipe-back', (scene: Scene) => void> = {
+  fist: windowHome,
+  'swipe-back': swipeBack,
   'thumbs-up': (scene) => confetti(scene, 110, [[scene.shot.from.x, scene.shot.from.y, -Math.PI / 2]]),
   'double-thumbs-up': (scene) => {
     const { width, height, shot } = scene
@@ -381,11 +487,20 @@ export function drawEffect(
   g: CanvasRenderingContext2D,
   shot: Shot,
   seconds: number,
-  screen: { width: number; height: number },
+  screen: { width: number; height: number; window?: Rect | null },
   colours: Palette,
 ): void {
   g.save()
-  EFFECTS[shot.sign]({ g, t: seconds, ...screen, shot, random: seeded(shot.seed), colours })
+  EFFECTS[shot.sign]({
+    g,
+    t: seconds,
+    width: screen.width,
+    height: screen.height,
+    window: screen.window ?? null,
+    shot,
+    random: seeded(shot.seed),
+    colours,
+  })
   g.restore()
 }
 

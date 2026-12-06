@@ -264,6 +264,29 @@ export const SIGN_GRACE_MS = 250
 export const SIGN_COOLDOWN_MS = 2800
 /** And after pinch and pull ends: opening the hands then is not showing a sign. */
 export const SIGN_REST_AFTER_PULL_MS = 1500
+/** A fist is held longer than other signs, so that closing the hand after a drag is not one. */
+export const SIGN_FIST_HOLD_MS = 1350
+/**
+ * A swipe: a flat hand rests this long…
+ */
+export const SWIPE_REST_MS = 200
+/** …moving less than this share of the screen's width meanwhile… */
+export const SWIPE_CALM_SHARE = 0.06
+/** …then goes this share of the width to the right… */
+export const SWIPE_DISTANCE_SHARE = 0.28
+/** …within this long of leaving its rest… */
+export const SWIPE_MAX_MS = 700
+/** …still moving, by this share of the width in the last `SWIPE_FAST_MS`… */
+export const SWIPE_FAST_SHARE = 0.08
+export const SWIPE_FAST_MS = 150
+/** …and rising or falling by no more than this much for each of sideways. */
+export const SWIPE_SIDEWAYS = 0.6
+/** After a swipe the next does not count for this long. */
+export const SWIPE_COOLDOWN_MS = 1000
+/** A hand with thumb and index tips closer than this, in palm lengths, is pinching, not flat. */
+export const SIGN_FLAT_PINCH_APART = 0.6
+/** How long the window takes to glide back to where it began. */
+export const WINDOW_HOME_MS = 700
 /* Finger shapes. "Reach" is the wrist-to-tip distance over wrist-to-middle-joint;
  * "straight" is knuckle-to-tip distance over the finger's own length. */
 export const SIGN_FINGER_OUT_REACH = 1.08

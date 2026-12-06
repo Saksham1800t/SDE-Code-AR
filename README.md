@@ -257,7 +257,8 @@ Sites that pick their layout by device rather than width may still show the mobi
 
 ### Hand controls on your own website
 
-A website you control can be pointed at, clicked and scrolled by hand, in AR too.
+A website you control can be pointed at, clicked and scrolled by hand, in AR too, and
+its visitors can swipe back a page (when that sign is on for the client).
 
 1. Add this to every page, with the address the app runs at:
 
@@ -358,7 +359,8 @@ Scrolling works like touch: move up to see what is further down.
 
 These are off unless turned on for a client in the page editor; they then also appear on
 its start screen. Hold a sign for about a second, while a ring fills, and its effect
-plays over the AR view.
+plays over the AR view. The fist is held a little longer, and the swipe and pinch and pull
+act as they are made.
 
 | Sign                                         | What happens              |
 | -------------------------------------------- | ------------------------- |
@@ -372,11 +374,20 @@ plays over the AR view.
 | A heart made with both hands                 | A large heart             |
 | Palms pressed together                       | Flower petals             |
 | Pinch with both hands, move them apart or in | Resizes the window, at once |
+| Fist                                         | Glides the window back to where it first appeared, at its first size |
+| Flat hand, rested a moment, swiped quickly to the right | Goes back a page of the website |
 
 With a sign for two hands turned on, the app follows a second hand, which asks more of
 the phone, and both hands must be free. With pinch and pull on, pinches do not click
 while both hands are in view: bring both in before pinching. In the **Real** hand
 setting only the pointing hand shows through the website.
+
+The swipe works only on a website that includes the [hand control script](#hand-controls-on-your-own-website):
+the app cannot reach into another website's pages, so it asks the script to go back. The
+script goes back only within the website's own pages, and does nothing on its first page,
+so a swipe can never take the visitor out of the app. A hand that arrives already moving,
+moves slowly, or is pinching (as when dragging the window) is not a swipe, and a swipe to
+the left does nothing, so that a hand returning from one is not mistaken for another.
 
 Signs are recognised from finger shapes (`src/hand/signs.ts`, thresholds in
 [`src/config/constants.ts`](src/config/constants.ts)). The tests use poses of the 3D
